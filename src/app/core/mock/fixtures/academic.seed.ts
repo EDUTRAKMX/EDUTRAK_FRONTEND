@@ -6,10 +6,15 @@ import {
   Person,
   Schedule,
   Subject,
+  SubjectEnrollment,
   TeachingAssignment,
   Term,
 } from '../../../shared/models/academic.model';
 import { Alert, AlertRule } from '../../../shared/models/analytics.model';
+import { AttendanceRecord, AttendanceSession, AttendanceStatus } from '../../../shared/models/attendance.model';
+import { Grade, SubjectUnit, categoryOfScore } from '../../../shared/models/grades.model';
+import { Justification, JustificationStatus } from '../../../shared/models/justification.model';
+import { AttendanceCounts, WINDOW_SESSIONS, buildFacts } from '../facts';
 import { MOCK_ACCOUNTS } from './users.fixture';
 
 /*
@@ -21,30 +26,10 @@ import { MOCK_ACCOUNTS } from './users.fixture';
  * Los componentes NO importan este archivo: lo hace solo `MockDatabase`.
  */
 
-export interface AttendanceCounts {
-  readonly present: number;
-  readonly late: number;
-  readonly absent: number;
-  readonly justified: number;
-}
-
-/** Hechos por inscripción a materia (alumno × asignación): base de los indicadores de Analytics. */
-export interface SubjectEnrollmentFact {
-  readonly id: string;
-  readonly student_id: string;
-  readonly group_id: string;
-  readonly teaching_assignment_id: string;
-  /** Calificaciones de las unidades ya capturadas (0–100, 2 decimales). Las demás están pendientes. */
-  readonly scores: readonly number[];
-  readonly units_total: number;
-  /** Asistencia de las últimas 4 semanas y de las 4 anteriores (solo sesiones cerradas). */
-  readonly recent: AttendanceCounts;
-  readonly previous: AttendanceCounts;
-}
-
 export interface Seed {
   readonly careers: readonly Career[];
   readonly subjects: readonly Subject[];
+  readonly units: readonly SubjectUnit[];
   readonly curriculum: readonly CurriculumEntry[];
   readonly terms: readonly Term[];
   readonly teachers: readonly Person[];
@@ -53,10 +38,17 @@ export interface Seed {
   readonly groups: readonly Group[];
   readonly enrollments: readonly Enrollment[];
   readonly assignments: readonly TeachingAssignment[];
+  readonly subjectEnrollments: readonly SubjectEnrollment[];
   readonly schedules: readonly Schedule[];
-  readonly facts: readonly SubjectEnrollmentFact[];
+  readonly grades: readonly Grade[];
+  readonly sessions: readonly AttendanceSession[];
+  readonly records: readonly AttendanceRecord[];
+  readonly justifications: readonly Justification[];
   readonly alerts: readonly Alert[];
 }
+
+/** Sesiones cerradas sembradas por asignación (2 ventanas de 8) y separación entre ellas. */
+const SESSIONS_PER_ASSIGNMENT = 16;
 
 // ---------------------------------------------------------------- utilidades
 
@@ -83,7 +75,13 @@ const KIND = {
   enrollment: 0xe1000000,
   assignment: 0xa5000000,
   schedule: 0x5c000000,
-  fact: 0xfa000000,
+  unit: 0x07000000,
+  se: 0x5e000000,
+  session: 0x5a000000,
+  record: 0x7e000000,
+  grade: 0x9a000000,
+  justification: 0x3a000000,
+  evidence: 0xe7000000,
   alert: 0xa1000000,
   person: 0x8a1d0000,
 } as const;
@@ -142,8 +140,9 @@ const BASES = [
   'Expresión Oral y Escrita', 'Física Aplicada', 'Ética Profesional',
 ];
 
-function buildCatalog(): { subjects: Subject[]; curriculum: CurriculumEntry[] } {
+function buildCatalog(): { subjects: Subject[]; curriculum: CurriculumEntry[]; units: SubjectUnit[] } {
   const subjects: Subject[] = [];
+  const units: SubjectUnit[] = [];
   const curriculum: CurriculumEntry[] = [];
   for (let level = 1; level <= 11; level++) {
     const names =
@@ -153,10 +152,13 @@ function buildCatalog(): { subjects: Subject[]; curriculum: CurriculumEntry[] } 
     names.forEach((name, k) => {
       const subject: Subject = { id: uid(KIND.subject, level * 10 + k), code: `TIC${level}${k + 1}`, name, is_active: true };
       subjects.push(subject);
+      for (let n = 1; n <= 3; n++) {
+        units.push({ id: uid(KIND.unit, (level * 10 + k) * 10 + n), subject_id: subject.id, unit_number: n, name: `Unidad ${n}` });
+      }
       curriculum.push({ career_id: CAREER.id, subject_id: subject.id, level, subject_code: subject.code, subject_name: name });
     });
   }
-  return { subjects, curriculum };
+  return { subjects, curriculum, units };
 }
 
 const TERMS: readonly Term[] = [
@@ -187,7 +189,9 @@ function hhmm(minutes: number): string {
 
 export function buildSeed(): Seed {
   const rnd = mulberry32(20260901);
-  const { subjects, curriculum } = buildCatalog();
+  const { subjects, curriculum, units } = buildCatalog();
+  const unitsBySubject = new Map<string, SubjectUnit[]>();
+  for (const u of units) unitsBySubject.set(u.subject_id, [...(unitsBySubject.get(u.subject_id) ?? []), u]);
 
   // Personas
   const account = (n: number) => MOCK_ACCOUNTS[n - 1].user;
@@ -232,12 +236,19 @@ export function buildSeed(): Seed {
   const enrollments: Enrollment[] = [];
   const assignments: TeachingAssignment[] = [];
   const schedules: Schedule[] = [];
-  const facts: SubjectEnrollmentFact[] = [];
+  const subjectEnrollments: SubjectEnrollment[] = [];
+  const grades: Grade[] = [];
+  const sessions: AttendanceSession[] = [];
+  const records: AttendanceRecord[] = [];
   const alerts: Alert[] = [];
   let enrollSeq = 1;
   let assignSeq = 1;
   let scheduleSeq = 1;
-  let factSeq = 1;
+  let seSeq = 1;
+  let sessionSeq = 1;
+  let recordSeq = 1;
+  let gradeSeq = 1;
+  let justificationSeq = 1;
   let alertSeq = 1;
 
   const teacherBusy = new Map<string, Set<string>>();
@@ -352,38 +363,49 @@ export function buildSeed(): Seed {
     enroll(group, students, withdrawn);
     const groupAssignments = assign(group, idx, true);
 
-    students.slice(0, students.length - withdrawn).forEach((student) => {
+    const activeStudents = students.slice(0, students.length - withdrawn);
+    // Sesiones cerradas por asignación: ~2 por semana hacia atrás desde el 2026-11-20.
+    const sessionsOf = new Map<string, AttendanceSession[]>();
+    groupAssignments.forEach((a) => {
+      const list: AttendanceSession[] = [];
+      for (let k = 0; k < SESSIONS_PER_ASSIGNMENT; k++) {
+        const iso = new Date(Date.UTC(2026, 10, 20) - (SESSIONS_PER_ASSIGNMENT - 1 - k) * 3 * 86_400_000).toISOString().slice(0, 10);
+        const session: AttendanceSession = {
+          id: uid(KIND.session, sessionSeq++), teaching_assignment_id: a.id, schedule_id: null, session_date: iso, status: 'CLOSED',
+          opened_by: a.teacher_id, opened_at: `${iso}T23:00:00Z`, closed_at: `${iso}T23:50:00Z`, late_after_minutes: 15, lates_per_absence: 3,
+        };
+        list.push(session);
+        sessions.push(session);
+      }
+      sessionsOf.set(a.id, list);
+    });
+
+    activeStudents.forEach((student) => {
       const lowGrades = student.id !== studentPool[0].id && rnd() < 0.012;
       const dropper = student.id !== studentPool[0].id && rnd() < 0.012;
       groupAssignments.forEach((a, ai) => {
-        const scores = [0, 1].map(() => {
+        const se: SubjectEnrollment = { id: uid(KIND.se, seSeq++), student_id: student.id, teaching_assignment_id: a.id, attempt_number: 1, status: 'ACTIVE', student };
+        subjectEnrollments.push(se);
+        const unitsOfSubject = unitsBySubject.get(a.subject_id) ?? [];
+        [0, 1].forEach((u) => {
           const base = lowGrades && ai % 2 === 0 ? 72 + (rnd() - 0.5) * 16 : 91 + (rnd() - 0.5) * 9;
-          return round2(Math.min(100, Math.max(60, base)));
+          const score = round2(Math.min(100, Math.max(60, base)));
+          grades.push({
+            id: uid(KIND.grade, gradeSeq++), subject_enrollment_id: se.id, subject_unit_id: unitsOfSubject[u].id, score,
+            category: categoryOfScore(score), recorded_by: a.teacher_id, recorded_at: '2026-11-10T18:00:00Z', updated_at: '2026-11-10T18:00:00Z',
+          });
         });
-        const window = (p: number): AttendanceCounts => {
-          let present = 0;
-          let late = 0;
-          let absent = 0;
-          let justified = 0;
-          for (let s = 0; s < 8; s++) {
-            const r = rnd();
-            if (r < p) {
-              if (rnd() < 0.3) justified++;
-              else absent++;
-            } else if (r < p + 0.05) late++;
-            else present++;
-          }
-          return { present, late, absent, justified };
-        };
-        facts.push({
-          id: uid(KIND.fact, factSeq++),
-          student_id: student.id,
-          group_id: group.id,
-          teaching_assignment_id: a.id,
-          scores,
-          units_total: 3,
-          recent: window(dropper ? 0.4 : 0.02),
-          previous: window(0.02),
+        (sessionsOf.get(a.id) ?? []).forEach((session, k) => {
+          const p = k < WINDOW_SESSIONS ? 0.02 : dropper ? 0.4 : 0.02;
+          const r = rnd();
+          let status: AttendanceStatus;
+          if (r < p) status = rnd() < 0.3 ? 'JUSTIFIED' : 'ABSENT';
+          else if (r < p + 0.05) status = 'LATE';
+          else status = 'PRESENT';
+          records.push({
+            id: uid(KIND.record, recordSeq++), attendance_session_id: session.id, subject_enrollment_id: se.id, status,
+            method: (status === 'PRESENT' || status === 'LATE') && rnd() < 0.8 ? 'QR' : 'MANUAL', recorded_at: session.opened_at, recorded_by: a.teacher_id,
+          });
         });
       });
     });
@@ -403,7 +425,81 @@ export function buildSeed(): Seed {
   studentPool.push(asPerson(account(5)));
   for (let k = 0; k < 6; k++) pushStudent();
 
+  // ---------------------------------------------------------------- justificantes
+  const groupOf = new Map(groups.map((g) => [g.id, g]));
+  const assignmentOf = new Map(assignments.map((a) => [a.id, a]));
+  const sessionOf = new Map(sessions.map((x) => [x.id, x]));
+  const seOf = new Map(subjectEnrollments.map((x) => [x.id, x]));
+  const recordIdx = new Map(records.map((r, i) => [r.id, i]));
+  const justifications: Justification[] = [];
+  const justified = new Set<string>();
+  const REASONS = ['Cita médica', 'Trámite oficial', 'Problema de transporte', 'Enfermedad', 'Evento familiar'];
+  const personName = (x: Person | undefined): string => (x ? `${x.first_name} ${x.last_name}` : 'Persona');
+  const makeJustification = (recordId: string, status: JustificationStatus, comment = ''): void => {
+    const rec = records[recordIdx.get(recordId) as number];
+    const se = seOf.get(rec.subject_enrollment_id);
+    const session = sessionOf.get(rec.attendance_session_id);
+    const a = session ? assignmentOf.get(session.teaching_assignment_id) : undefined;
+    const g = a ? groupOf.get(a.group_id) : undefined;
+    if (!se || !session || !a || !g) return;
+    const n = justificationSeq++;
+    const at = `${session.session_date}T18:00:00Z`;
+    const tutor = tutors.find((t) => t.id === g.tutor_id);
+    const tutorReview = (decision: 'APPROVED' | 'REJECTED', c: string) => ({
+      id: uid(KIND.justification, n * 10 + 1), stage: 'TUTOR' as const, decision, comment: c,
+      reviewer: { id: tutor?.id ?? tutors[0].id, name: personName(tutor ?? tutors[0]) }, reviewed_at: at,
+    });
+    const teacherReview = (decision: 'APPROVED' | 'REJECTED', c: string) => ({
+      id: uid(KIND.justification, n * 10 + 2), stage: 'TEACHER' as const, decision, comment: c,
+      reviewer: { id: a.teacher_id, name: a.teacher_name }, reviewed_at: at,
+    });
+    const reviews =
+      status === 'JUSTIFIED' ? [tutorReview('APPROVED', ''), teacherReview('APPROVED', '')]
+      : status === 'PENDING_TEACHER' ? [tutorReview('APPROVED', '')]
+      : status === 'TUTOR_REJECTED' ? [tutorReview('REJECTED', comment || 'Sin comprobante')]
+      : status === 'TEACHER_REJECTED' ? [tutorReview('APPROVED', ''), teacherReview('REJECTED', comment || 'El comprobante no cubre la fecha')]
+      : [];
+    const hasEvidence = n % 3 !== 0;
+    justifications.push({
+      id: uid(KIND.justification, n * 10), attendance_record_id: rec.id, teaching_assignment_id: a.id, status,
+      awaiting_stage: status === 'PENDING_TUTOR' ? 'TUTOR' : status === 'PENDING_TEACHER' ? 'TEACHER' : null,
+      reason: REASONS[n % REASONS.length], student: se.student,
+      absence: { session_date: session.session_date, attendance_status: rec.status, group_code: g.code, subject: { code: a.subject_code, name: a.subject_name }, academic_term: g.academic_term_name },
+      evidence_count: hasEvidence ? 1 : 0, created_at: at, updated_at: at,
+      evidence: hasEvidence ? [{ id: uid(KIND.evidence, n), original_filename: `comprobante-demo-${n}.pdf`, mime_type: 'application/pdf', size_bytes: 120_000 + n * 1_000, created_at: at }] : [],
+      reviews,
+    });
+    justified.add(rec.id);
+  };
+  // Casos de demostración garantizados para el docente demo (teachers[0]): pendientes, rechazos y una justificada.
+  const activeGroupIds = new Set(groups.filter((g) => g.academic_term_id === TERMS[2].id).map((g) => g.id));
+  const demoAssignments = assignments.filter((a) => a.teacher_id === teachers[0].id && activeGroupIds.has(a.group_id));
+  const forced: [number, number, AttendanceStatus, JustificationStatus | null][] = [
+    [0, 3, 'ABSENT', 'PENDING_TEACHER'], [0, 4, 'ABSENT', 'PENDING_TEACHER'], [0, 5, 'ABSENT', 'PENDING_TEACHER'],
+    [0, 6, 'ABSENT', 'PENDING_TUTOR'], [0, 7, 'ABSENT', 'TEACHER_REJECTED'], [0, 8, 'ABSENT', 'TUTOR_REJECTED'], [0, 9, 'ABSENT', null],
+    [1, 3, 'ABSENT', 'PENDING_TEACHER'], [1, 4, 'ABSENT', 'PENDING_TEACHER'], [1, 5, 'JUSTIFIED', 'JUSTIFIED'],
+  ];
+  for (const [ai, si, status, jStatus] of forced) {
+    const asg = demoAssignments[ai];
+    if (!asg) continue;
+    const se = subjectEnrollments.filter((x) => x.teaching_assignment_id === asg.id)[si];
+    const last = sessions.filter((x) => x.teaching_assignment_id === asg.id).at(-1);
+    if (!se || !last) continue;
+    const rec = records.find((r) => r.subject_enrollment_id === se.id && r.attendance_session_id === last.id);
+    if (!rec) continue;
+    const i = recordIdx.get(rec.id) as number;
+    records[i] = { ...rec, status, method: 'MANUAL' };
+    if (jStatus) makeJustification(rec.id, jStatus);
+  }
+  const pool: JustificationStatus[] = ['PENDING_TUTOR', 'PENDING_TUTOR', 'PENDING_TEACHER', 'PENDING_TEACHER', 'TUTOR_REJECTED', 'TEACHER_REJECTED'];
+  records.forEach((rec, i) => {
+    if (justified.has(rec.id)) return;
+    if (rec.status === 'JUSTIFIED') makeJustification(rec.id, 'JUSTIFIED');
+    else if (rec.status === 'ABSENT' && i % 5 === 0) makeJustification(rec.id, pool[i % pool.length]);
+  });
+
   // Alertas persistidas (última recalculación): se derivan de los hechos con las reglas del backend
+  const facts = buildFacts({ subjectEnrollments, assignments, units, grades, sessions, records });
   const termOf = new Map(TERMS.map((t) => [t.id, t]));
   const studentById = new Map(studentPool.map((s) => [s.id, s]));
   const assignmentById = new Map(assignments.map((a) => [a.id, a]));
@@ -462,6 +558,7 @@ export function buildSeed(): Seed {
   return {
     careers: [CAREER],
     subjects,
+    units,
     curriculum,
     terms: TERMS,
     teachers,
@@ -470,8 +567,12 @@ export function buildSeed(): Seed {
     groups,
     enrollments,
     assignments,
+    subjectEnrollments,
     schedules,
-    facts,
+    grades,
+    sessions,
+    records,
+    justifications,
     alerts,
   };
 }

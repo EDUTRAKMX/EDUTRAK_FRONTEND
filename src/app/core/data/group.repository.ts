@@ -5,6 +5,7 @@ import {
   CreateGroupRequest,
   Enrollment,
   Group,
+  SubjectEnrollment,
   TeachingAssignment,
 } from '../../shared/models/academic.model';
 
@@ -30,6 +31,8 @@ export interface GroupRepository {
   /** GET /api/academic/teaching-assignments: todas las asignaciones visibles (DIRECTOR: todas). */
   listAllAssignments(): Observable<readonly TeachingAssignment[]>;
   createAssignment(groupId: string, request: CreateAssignmentRequest): Observable<TeachingAssignment>;
+  /** GET /academic/teaching-assignments/{id}/students: inscripciones a la materia (DIRECTOR y el docente de la asignación). */
+  listAssignmentStudents(assignmentId: string): Observable<readonly SubjectEnrollment[]>;
 }
 
 export const GROUP_REPOSITORY = new InjectionToken<GroupRepository>('GROUP_REPOSITORY');

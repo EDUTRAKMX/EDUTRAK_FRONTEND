@@ -7,8 +7,10 @@ import {
   CreateGroupRequest,
   Enrollment,
   Group,
+  SubjectEnrollment,
   TeachingAssignment,
 } from '../../shared/models/academic.model';
+import { MockActor } from './mock-actor';
 import { MockDatabase } from './mock-database';
 import { mockCall } from './simulate-latency';
 
@@ -17,19 +19,25 @@ const CODE_MAX = 20;
 @Injectable()
 export class MockGroupRepository implements GroupRepository {
   private readonly db = inject(MockDatabase);
+  private readonly actor = inject(MockActor);
 
   list(filter?: GroupFilter): Observable<readonly Group[]> {
     return mockCall(() =>
-      this.db.groups.filter((g) => !filter?.academic_term_id || g.academic_term_id === filter.academic_term_id),
+      this.db.groups.filter((g) => (!filter?.academic_term_id || g.academic_term_id === filter.academic_term_id) && this.canSee(g.id)),
     );
   }
 
   getById(id: string): Observable<Group> {
-    return mockCall(() => this.find(id));
+    return mockCall(() => {
+      const group = this.find(id);
+      if (!this.canSee(id)) this.actor.forbidden();
+      return group;
+    });
   }
 
   create(request: CreateGroupRequest): Observable<Group> {
     return mockCall(() => {
+      this.directorOnly();
       const term = this.db.terms.find((t) => t.id === request.academic_term_id);
       if (!term) throw new ApiError(422, 'term_not_found', 'academic term not found');
       const career = this.db.careers.find((c) => c.id === request.career_id);
@@ -65,6 +73,7 @@ export class MockGroupRepository implements GroupRepository {
 
   setTutor(groupId: string, tutorId: string | null): Observable<Group> {
     return mockCall(() => {
+      this.directorOnly();
       const group = this.find(groupId);
       this.assertTermOpen(group);
       this.assertTutor(tutorId);
@@ -76,6 +85,7 @@ export class MockGroupRepository implements GroupRepository {
 
   listEnrollments(groupId: string): Observable<readonly Enrollment[]> {
     return mockCall(() => {
+      this.directorOnly(); // backend: solo DIRECTOR y el tutor del grupo
       this.find(groupId);
       return this.db.enrollments.filter((e) => e.group_id === groupId);
     });
@@ -83,6 +93,7 @@ export class MockGroupRepository implements GroupRepository {
 
   enroll(groupId: string, studentId: string): Observable<Enrollment> {
     return mockCall(() => {
+      this.directorOnly();
       const group = this.find(groupId);
       this.assertTermOpen(group);
       const student = this.db.students.find((s) => s.id === studentId);
@@ -106,16 +117,27 @@ export class MockGroupRepository implements GroupRepository {
   listAssignments(groupId: string): Observable<readonly TeachingAssignment[]> {
     return mockCall(() => {
       this.find(groupId);
-      return this.db.assignments.filter((a) => a.group_id === groupId);
+      if (!this.canSee(groupId)) this.actor.forbidden();
+      return this.db.assignments.filter((a) => a.group_id === groupId && this.actor.ownsAssignment(a.teacher_id));
+    });
+  }
+
+  listAssignmentStudents(assignmentId: string): Observable<readonly SubjectEnrollment[]> {
+    return mockCall(() => {
+      const a = this.db.assignments.find((x) => x.id === assignmentId);
+      if (!a) throw new ApiError(404, 'teaching_assignment_not_found', 'teaching assignment not found');
+      if (!this.actor.ownsAssignment(a.teacher_id)) this.actor.forbidden();
+      return this.db.subjectEnrollments.filter((se) => se.teaching_assignment_id === assignmentId);
     });
   }
 
   listAllAssignments(): Observable<readonly TeachingAssignment[]> {
-    return mockCall(() => [...this.db.assignments]);
+    return mockCall(() => this.db.assignments.filter((a) => this.actor.ownsAssignment(a.teacher_id)));
   }
 
   createAssignment(groupId: string, request: CreateAssignmentRequest): Observable<TeachingAssignment> {
     return mockCall(() => {
+      this.directorOnly();
       const group = this.find(groupId);
       this.assertTermOpen(group);
       const entry = this.db.curriculum.find(
@@ -142,6 +164,16 @@ export class MockGroupRepository implements GroupRepository {
       this.db.assignments = [...this.db.assignments, assignment];
       return assignment;
     });
+  }
+
+  /** Operaciones exclusivas del DIRECTOR (un docente no modifica grupos, tutores, inscripciones ni asignaciones). */
+  private directorOnly(): void {
+    if (this.actor.isTeacherOnly) this.actor.forbidden();
+  }
+
+  /** Docente: solo grupos donde tiene una asignación; el resto de roles ve todo en esta fase. */
+  private canSee(groupId: string): boolean {
+    return !this.actor.isTeacherOnly || this.db.assignments.some((a) => a.group_id === groupId && a.teacher_id === this.actor.userId);
   }
 
   private find(id: string): Group {

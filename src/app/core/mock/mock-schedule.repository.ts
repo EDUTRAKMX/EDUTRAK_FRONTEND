@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 import { ApiError } from '../data/api-error';
 import { ScheduleRepository } from '../data/schedule.repository';
 import { CreateScheduleRequest, Schedule, ScheduleDetail } from '../../shared/models/academic.model';
+import { MockActor } from './mock-actor';
 import { MockDatabase } from './mock-database';
 import { mockCall } from './simulate-latency';
 
@@ -12,13 +13,14 @@ const CLASSROOM_MAX = 40;
 @Injectable()
 export class MockScheduleRepository implements ScheduleRepository {
   private readonly db = inject(MockDatabase);
+  private readonly actor = inject(MockActor);
 
   list(filter?: { readonly group_id?: string }): Observable<readonly ScheduleDetail[]> {
     return mockCall(() => {
       const details: ScheduleDetail[] = [];
       for (const slot of this.db.schedules) {
         const a = this.db.assignments.find((x) => x.id === slot.teaching_assignment_id);
-        if (!a || (filter?.group_id && a.group_id !== filter.group_id)) continue;
+        if (!a || (filter?.group_id && a.group_id !== filter.group_id) || !this.actor.ownsAssignment(a.teacher_id)) continue;
         details.push({
           ...slot,
           group_id: a.group_id,
@@ -34,6 +36,7 @@ export class MockScheduleRepository implements ScheduleRepository {
 
   add(assignmentId: string, request: CreateScheduleRequest): Observable<Schedule> {
     return mockCall(() => {
+      if (this.actor.isTeacherOnly) this.actor.forbidden(); // solo el DIRECTOR añade franjas
       const assignment = this.db.assignments.find((a) => a.id === assignmentId);
       if (!assignment) throw new ApiError(404, 'teaching_assignment_not_found', 'teaching assignment not found');
       const group = this.db.groups.find((g) => g.id === assignment.group_id);

@@ -21,6 +21,7 @@
     "@lucide/angular": "1.79.0",
     "@tailwindcss/postcss": "4.3.5",
     "postcss": "8.5.33",
+    "qrcode-generator": "2.0.4",
     "rxjs": "~7.8.0",
     "tailwindcss": "4.3.5",
     "tslib": "^2.3.0"
