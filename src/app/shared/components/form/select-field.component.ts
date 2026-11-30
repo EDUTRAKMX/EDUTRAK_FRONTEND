@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
-import { LucideChevronDown } from '@lucide/angular';
+import { LucideChevronDown } from '../../icons/lucide-icons';
 import { IconComponent } from '../icon/icon.component';
 
 export interface SelectOption {

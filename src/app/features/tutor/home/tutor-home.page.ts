@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideChevronRight, LucideFileText, LucideMoon, LucideSpotlight, LucideSun, LucideTriangleAlert, LucideUsers } from '@lucide/angular';
+import { LucideChevronRight, LucideFileText, LucideMoon, LucideSpotlight, LucideSun, LucideTriangleAlert, LucideUsers } from '../../../shared/icons/lucide-icons';
 import { SessionStore } from '../../../core/auth/session.store';
 import { initialsOf } from '../../../core/auth/profile';
 import { AvatarComponent } from '../../../shared/components/avatar/avatar.component';

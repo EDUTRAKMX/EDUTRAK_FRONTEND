@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { LucideEye, LucideEyeOff, LucideIconInput } from '@lucide/angular';
+import { LucideEye, LucideEyeOff, LucideIconInput } from '../../icons/lucide-icons';
 import { IconComponent } from '../icon/icon.component';
 
 /**

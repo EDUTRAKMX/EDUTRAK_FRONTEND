@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { LucideInfo } from '@lucide/angular';
+import { LucideInfo } from '../../../shared/icons/lucide-icons';
 import { forkJoin, of, switchMap } from 'rxjs';
 import { ANALYTICS_REPOSITORY } from '../../../core/data/analytics.repository';
 import { IconComponent } from '../../../shared/components/icon/icon.component';

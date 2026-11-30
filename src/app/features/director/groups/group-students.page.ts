@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { LucideDownload, LucidePlus, LucideUserMinus } from '@lucide/angular';
+import { LucideDownload, LucidePlus, LucideUserMinus } from '../../../shared/icons/lucide-icons';
 import { initialsOf } from '../../../core/auth/profile';
 import { AvatarComponent } from '../../../shared/components/avatar/avatar.component';
 import { BadgeComponent } from '../../../shared/components/badge/badge.component';

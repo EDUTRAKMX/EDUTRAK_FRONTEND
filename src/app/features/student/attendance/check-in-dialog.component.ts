@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, inject, model, output, signal, untracked } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { LucideQrCode } from '@lucide/angular';
+import { LucideQrCode } from '../../../shared/icons/lucide-icons';
 import { ApiError } from '../../../core/data/api-error';
 import { STUDENT_ATTENDANCE_REPOSITORY } from '../../../core/data/student-attendance.repository';
 import { DialogComponent } from '../../../shared/components/dialog/dialog.component';

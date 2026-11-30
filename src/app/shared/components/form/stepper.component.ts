@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { LucideMinus, LucidePlus } from '@lucide/angular';
+import { LucideMinus, LucidePlus } from '../../icons/lucide-icons';
 import { IconComponent } from '../icon/icon.component';
 
 /**

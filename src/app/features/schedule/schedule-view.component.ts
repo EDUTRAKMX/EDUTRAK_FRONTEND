@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { LucideDownload } from '@lucide/angular';
+import { LucideDownload } from '../../shared/icons/lucide-icons';
 import { forkJoin } from 'rxjs';
 import { GROUP_REPOSITORY } from '../../core/data/group.repository';
 import { SCHEDULE_REPOSITORY } from '../../core/data/schedule.repository';

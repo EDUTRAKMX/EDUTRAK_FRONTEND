@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, model, output, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { LucideCircleAlert, LucideUsers } from '@lucide/angular';
+import { LucideCircleAlert, LucideUsers } from '../../../shared/icons/lucide-icons';
 import { forkJoin } from 'rxjs';
 import { ApiError } from '../../../core/data/api-error';
 import { CATALOG_REPOSITORY } from '../../../core/data/catalog.repository';

@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { LucideChevronLeft, LucideCircleAlert, LucideDownload, LucideFileText, LucideX, LucideArrowRight } from '@lucide/angular';
+import { LucideChevronLeft, LucideCircleAlert, LucideDownload, LucideFileText, LucideX, LucideArrowRight } from '../../shared/icons/lucide-icons';
 import { initialsOf } from '../../core/auth/profile';
 import { ApiError } from '../../core/data/api-error';
 import { JUSTIFICATION_REPOSITORY } from '../../core/data/justification.repository';

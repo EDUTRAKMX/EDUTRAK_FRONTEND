@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
-import { LucideIconInput, LucideTriangleAlert } from '@lucide/angular';
+import { LucideIconInput, LucideTriangleAlert } from '../../icons/lucide-icons';
 import { ButtonComponent } from '../button/button.component';
 import { DialogComponent } from './dialog.component';
 

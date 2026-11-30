@@ -318,3 +318,22 @@ Backend leído (solo lectura): `internal/attendance` (check-in, historial), `int
 - **Discrepancias con el backend (inventario de la fase):** escala 0–10 (Figma) frente a 0–100; Promedio/Estado/Materias al corriente/Tendencia sin contrato; evidencia WebP; motivo + descripción frente a un solo `reason`; código `#JUS-1042`; evidencia obligatoria en Figma (opcional en el backend por defecto); sin pantalla de QR en Figma; el backend no lista las sesiones sin registro de un alumno (solo sus registros) y no entrega «Hora»/«retardos 30 días»; `network_not_allowed` y la autenticidad del token no se simulan; la analítica del Director usa una ventana de 16 sesiones por asignación (diseño mock previo).
 - **Limitaciones:** sin cámara de escaneo (campo de pegado demo); evidencia solo metadatos; los motivos sembrados no pertenecen a la lista de Figma y se muestran como «Otro»; el aviso «Asistencia baja» y los demás avisos del Inicio son derivados locales; el causante de +12 kB queda sin aislar.
 
+## Fase 7 — Hardening, auditoría y validación integral · ☑ completada (con limitaciones)
+
+> Rama `feat/frontend-hardening` (= `origin/master` `bf4fb90`; árbol limpio tras `git restore angular.json` del usuario; `NG_CLI_ANALYTICS=false` en todo). **Nada está commiteado.** Informes: `FRONTEND_HARDENING_REPORT.md`, `BACKEND_CONTRACT_GAP_ANALYSIS.md`, `HTTP_INTEGRATION_PLAN.md`, `FRONTEND_VALIDATION_REPORT.md`. Capturas: `.design-reference/phase7/` (ignorada por Git).
+Bloques: 7.1 Auditoría inicial ☑ · 7.2 Auditoría visual ◐ · 7.3 Funcional ☑ · 7.4 Seguridad ☑ · 7.5 Arquitectura ☑ · 7.6 Rendimiento ☑ · 7.7 Responsive y accesibilidad ◐ · 7.8 Dependencias ☑ · 7.9 Contratos ☑ · 7.10 Validación integral ☑ · 7.11 Documentación ☑.
+
+- **7.1:** línea base medida (build 579.64 kB, 2 pruebas, `npm audit` 0). Hallazgos clasificados P0–P3 con evidencia en el informe de hardening (H-01…H-17).
+- **7.2 (◐):** matriz de las 79 referencias en `FIGMA_INVENTORY.md` (66 con archivo de captura, 13 inspeccionadas en sesión). **Chrome no estaba conectado**: no hubo mediciones nuevas ni reinspección de `201:3411` y `201:3761` (siguen sin inspección directa). Sin comparación píxel a píxel.
+- **7.3:** suites de los cuatro roles + escenarios A–H en verde; marcadores del Director tratados («Pronto» + aviso); pestañas pendientes del detalle de grupo documentadas.
+- **7.4:** **P1 corregido** — el artefacto de production contenía credenciales demo, semilla y repositorios mock; ahora `mock-wiring.ts` (stub) se sustituye por `mock-wiring.enabled.ts` solo en development/demo. **P1 corregido** — el token de las herramientas demo ya no se registra fuera del mock (la pantalla de asistencia habría fallado en un build real). Auditoría de almacenamiento, `returnUrl` y cierre de sesión en `hardening.mjs`.
+- **7.5:** sin ciclos ni archivos huérfanos (`npm run audit:imports`); `demo.page.ts` eliminado; `nav.icons.ts`; `mock-wiring.types.ts`.
+- **7.6:** **P1 corregido** — iconos Lucide extraídos a datos (`npm run icons:generate`): Initial total 579.64 → **367.90 kB** (−36.5 %); H-04: la analítica del mock ya no usa una ventana de 16 sesiones para totales.
+- **7.7 (◐):** nueve anchos sin desbordamiento en los cuatro roles; accesibilidad verificada de forma programática, **sin** herramienta automatizada ni medición de contraste (no se declara WCAG AA).
+- **7.8:** `npm audit` 0 vulnerabilidades (completo y producción); sin cambios de versión.
+- **7.9:** `BACKEND_CONTRACT_GAP_ANALYSIS.md` (matriz operación a operación, 26 discrepancias, bloqueadores D-05 y D-12) y `HTTP_INTEGRATION_PLAN.md` (sin código HTTP).
+- **7.10:** regresiones 191 + 155 + 208 + 257 + 235 = 1046/1046 (mismo número que la Fase 6) + 38 de regresión de defectos; builds production/demo correctos; `ng test` 11/11 (2 existentes + 9 de integridad de la semilla).
+- **7.11:** documentos creados/actualizados; scripts de verificación versionados en `scripts/` (`e2e/`, `generate-icons.mjs`, `audit-imports.mjs`).
+- **Archivos nuevos relevantes:** `core/mock/mock-wiring*.ts`, `core/navigation/nav.icons.ts`, `shared/icons/lucide-icons.ts` (generado), `core/mock/fixtures/academic.seed.spec.ts`, `scripts/**`, 4 documentos.
+- **Punto de continuación:** esperar autorización para la integración HTTP (Fase 8). Pendientes principales: decisiones D-05, D-12, D-13, D-18, D-26; reinspección de Figma (`201:3411`, `201:3761`); herramienta de accesibilidad; panel QR demo cargado con `@defer` (H-08).
+

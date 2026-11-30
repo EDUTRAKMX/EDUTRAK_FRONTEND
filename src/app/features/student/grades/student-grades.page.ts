@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { LucideInfo } from '@lucide/angular';
+import { LucideInfo } from '../../../shared/icons/lucide-icons';
 import { BadgeComponent } from '../../../shared/components/badge/badge.component';
 import { SearchInputComponent } from '../../../shared/components/form/search-input.component';
 import { SelectComponent, SelectOption } from '../../../shared/components/form/select-field.component';

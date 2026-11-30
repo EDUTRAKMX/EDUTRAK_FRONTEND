@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { LucideCircleAlert, LucideKeyRound, LucideLoaderCircle, LucideLockKeyhole } from '@lucide/angular';
+import { LucideCircleAlert, LucideKeyRound, LucideLoaderCircle, LucideLockKeyhole } from '../../../shared/icons/lucide-icons';
 import { AuthService } from '../../../core/auth/auth.service';
 import {
   PASSWORD_MAX_BYTES,

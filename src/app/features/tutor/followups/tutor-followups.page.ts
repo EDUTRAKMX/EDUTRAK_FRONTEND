@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { LucideCalendarDays, LucideChartColumn, LucideClock, LucideSpotlight } from '@lucide/angular';
+import { LucideCalendarDays, LucideChartColumn, LucideClock, LucideSpotlight } from '../../../shared/icons/lucide-icons';
 import { forkJoin } from 'rxjs';
 import { ApiError } from '../../../core/data/api-error';
 import { TUTORING_REPOSITORY } from '../../../core/data/tutoring.repository';

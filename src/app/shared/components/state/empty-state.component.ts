@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { LucideIconInput, LucideInbox } from '@lucide/angular';
+import { LucideIconInput, LucideInbox } from '../../icons/lucide-icons';
 import { IconComponent } from '../icon/icon.component';
 
 /** Estado "sin registros". No existe un frame específico en Figma: usa los mismos tokens (icono en tile + texto). */

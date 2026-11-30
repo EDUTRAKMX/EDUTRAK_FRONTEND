@@ -6,7 +6,15 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "icons:generate": "node scripts/generate-icons.mjs",
+    "audit:imports": "node scripts/audit-imports.mjs",
+    "e2e:auth": "node scripts/e2e/auth.mjs",
+    "e2e:director": "node scripts/e2e/director.mjs",
+    "e2e:professor": "node scripts/e2e/professor.mjs",
+    "e2e:tutor": "node scripts/e2e/tutor.mjs",
+    "e2e:student": "node scripts/e2e/student.mjs",
+    "e2e:hardening": "node scripts/e2e/hardening.mjs"
   },
   "private": true,
   "packageManager": "npm@11.12.1",

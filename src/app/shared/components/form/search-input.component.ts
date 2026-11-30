@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
-import { LucideSearch } from '@lucide/angular';
+import { LucideSearch } from '../../icons/lucide-icons';
 import { IconComponent } from '../icon/icon.component';
 
 /** Campo de búsqueda de las listas del Director (Figma 72:3849 / 69:960): 40px, icono de lupa y marcador de posición. */

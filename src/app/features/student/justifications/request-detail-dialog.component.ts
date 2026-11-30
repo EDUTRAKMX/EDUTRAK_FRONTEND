@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
-import { LucideCheck, LucideDownload, LucideFileText, LucideX } from '@lucide/angular';
+import { LucideCheck, LucideDownload, LucideFileText, LucideX } from '../../../shared/icons/lucide-icons';
 import { DialogComponent } from '../../../shared/components/dialog/dialog.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';

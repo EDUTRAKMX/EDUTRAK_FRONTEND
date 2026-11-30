@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideArrowRight } from '@lucide/angular';
+import { LucideArrowRight } from '../../../shared/icons/lucide-icons';
 import { forkJoin, of, switchMap, map } from 'rxjs';
 import { ATTENDANCE_REPOSITORY } from '../../../core/data/attendance.repository';
 import { GROUP_REPOSITORY } from '../../../core/data/group.repository';

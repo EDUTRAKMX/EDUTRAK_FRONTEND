@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { LucideCalendarPlus, LucidePlus, LucideUserPlus } from '@lucide/angular';
+import { LucideCalendarPlus, LucidePlus, LucideUserPlus } from '../../../shared/icons/lucide-icons';
 import { forkJoin } from 'rxjs';
 import { initialsOf } from '../../../core/auth/profile';
 import { ANALYTICS_REPOSITORY } from '../../../core/data/analytics.repository';

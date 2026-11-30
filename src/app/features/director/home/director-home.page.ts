@@ -1,18 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import {
-  LucideChartColumn,
-  LucideChevronRight,
-  LucideCircleAlert,
-  LucideCircleCheck,
-  LucideGraduationCap,
-  LucideIconInput,
-  LucideMoon,
-  LucideSun,
-  LucideTrendingDown,
-  LucideUsers,
-  LucideX,
-} from '@lucide/angular';
+import { LucideChartColumn, LucideChevronRight, LucideCircleAlert, LucideCircleCheck, LucideGraduationCap, LucideIconInput, LucideMoon, LucideSun, LucideTrendingDown, LucideUsers, LucideX } from '../../../shared/icons/lucide-icons';
 import { initialsOf } from '../../../core/auth/profile';
 import { SessionStore } from '../../../core/auth/session.store';
 import { BadgeComponent, Tone } from '../../../shared/components/badge/badge.component';

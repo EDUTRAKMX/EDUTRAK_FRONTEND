@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { LucideIconInput } from '@lucide/angular';
+import { LucideIconInput } from '../../icons/lucide-icons';
 import { IconComponent } from '../icon/icon.component';
 
 export type StatTone = 'success' | 'warning' | 'info' | 'danger';

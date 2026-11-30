@@ -16,8 +16,7 @@ import { STUDENT_ROUTES } from './features/student/student.routes';
 import { TUTOR_ROUTES } from './features/tutor/tutor.routes';
 
 /**
- * Rutas por rol bajo el shell. Fase 1: `inicio` carga la pantalla temporal de demostración y el
- * resto de destinos del menú carga un marcador. Las fases 3 a 6 sustituyen cada `loadComponent`
+ * Rutas por rol bajo el shell. Los destinos del menú sin pantalla (hoy solo 4 del Director) cargan un aviso explícito de «aún no disponible». Las fases 3 a 6 sustituyen cada `loadComponent`
  * por la pantalla real. Fase 2: cada shell exige sesión activa (`authGuard`) y el rol de la ruta (`roleGuard`).
  */
 function roleRoutes(role: UiRole): Routes {
@@ -37,20 +36,12 @@ function roleRoutes(role: UiRole): Routes {
         ...real,
         ...navPathsFor(role)
           .filter((entry) => !realPaths.has(entry.path))
-          .map((entry) =>
-          entry.path === 'inicio'
-            ? {
-                path: entry.path,
-                title: `${entry.label} · EDUTRAK`,
-                loadComponent: () => import('./features/demo/demo.page').then((m) => m.DemoPage),
-              }
-            : {
-                path: entry.path,
-                title: `${entry.label} · EDUTRAK`,
-                data: { title: entry.label },
-                loadComponent: () => import('./features/demo/placeholder.page').then((m) => m.PlaceholderPage),
-              },
-        ),
+          .map((entry) => ({
+            path: entry.path,
+            title: `${entry.label} · EDUTRAK`,
+            data: { title: entry.label },
+            loadComponent: () => import('./features/demo/placeholder.page').then((m) => m.PlaceholderPage),
+          })),
       ],
     },
   ];

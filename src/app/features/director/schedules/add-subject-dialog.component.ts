@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { LucideBookPlus, LucideCircleAlert } from '@lucide/angular';
+import { LucideBookPlus, LucideCircleAlert } from '../../../shared/icons/lucide-icons';
 import { forkJoin } from 'rxjs';
 import { ApiError } from '../../../core/data/api-error';
 import { CATALOG_REPOSITORY } from '../../../core/data/catalog.repository';

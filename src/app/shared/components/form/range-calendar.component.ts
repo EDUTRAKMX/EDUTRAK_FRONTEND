@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, model, signal, untracked } from '@angular/core';
-import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
+import { LucideChevronLeft, LucideChevronRight } from '../../icons/lucide-icons';
 import { MONTHS_LONG, parseIsoDate, toIsoDate } from '../../utils/date-utils';
 import { IconComponent } from '../icon/icon.component';
 import { SelectComponent } from './select-field.component';

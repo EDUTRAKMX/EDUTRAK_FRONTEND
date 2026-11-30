@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, model, output, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { LucideCircleAlert, LucideUserRoundCheck } from '@lucide/angular';
+import { LucideCircleAlert, LucideUserRoundCheck } from '../../../shared/icons/lucide-icons';
 import { ApiError } from '../../../core/data/api-error';
 import { ATTENDANCE_REPOSITORY } from '../../../core/data/attendance.repository';
 import { ButtonComponent } from '../../../shared/components/button/button.component';

@@ -1,20 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import {
-  LucideCheck,
-  LucideChevronLeft,
-  LucideChevronRight,
-  LucideClock,
-  LucideFileText,
-  LucideListChecks,
-  LucideMaximize,
-  LucideIconInput,
-  LucideNfc,
-  LucideQrCode,
-  LucideRefreshCw,
-  LucideX,
-} from '@lucide/angular';
+import { LucideCheck, LucideChevronLeft, LucideChevronRight, LucideClock, LucideFileText, LucideListChecks, LucideMaximize, LucideIconInput, LucideNfc, LucideQrCode, LucideRefreshCw, LucideX } from '../../../shared/icons/lucide-icons';
 import { concatMap, forkJoin, from, toArray } from 'rxjs';
 import { ApiError } from '../../../core/data/api-error';
 import { ATTENDANCE_DEMO_TOOLS, ATTENDANCE_REPOSITORY } from '../../../core/data/attendance.repository';

@@ -217,3 +217,12 @@ Las pruebas unitarias se ubicarán junto a sus componentes o servicios, normalme
 ---
 
 **Proyecto académico de la Universidad Tecnológica de Torreón.** Este README documenta decisiones y objetivos, no certifica implementación ni despliegue.
+
+## Verificación y herramientas de desarrollo (Fase 7)
+
+- `npm start` — servidor de desarrollo con datos simulados.
+- `npm run build` — build de producción (**no incluye mocks ni credenciales demo**; aún sin autenticación ni repositorios HTTP, así que no es desplegable). `npx ng build -c demo` — build de demostración con mocks.
+- `npx ng test --watch=false` — pruebas unitarias (Vitest).
+- `npm run e2e:auth|director|professor|tutor|student|hardening` — verificaciones funcionales con Playwright (requieren `npm start` y `npx playwright install chromium`; **no son pruebas unitarias ni miden cobertura**).
+- `npm run icons:generate` — regenera `src/app/shared/icons/lucide-icons.ts` al usar un icono nuevo. `npm run audit:imports` — ciclos, archivos huérfanos y `any`.
+- Informes: `docs/FRONTEND_HARDENING_REPORT.md`, `docs/FRONTEND_VALIDATION_REPORT.md`, `docs/BACKEND_CONTRACT_GAP_ANALYSIS.md`, `docs/HTTP_INTEGRATION_PLAN.md`.

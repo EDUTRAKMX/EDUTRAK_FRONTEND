@@ -1,15 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  LucideArrowLeftRight,
-  LucideChevronRight,
-  LucideCircleAlert,
-  LucideCircleCheck,
-  LucideClock,
-  LucideBookMarked,
-  LucideGraduationCap,
-  LucideUserPlus,
-} from '@lucide/angular';
+import { LucideArrowLeftRight, LucideChevronRight, LucideCircleAlert, LucideCircleCheck, LucideClock, LucideBookMarked, LucideGraduationCap, LucideUserPlus } from '../../../shared/icons/lucide-icons';
 import { initialsOf } from '../../../core/auth/profile';
 import { AvatarComponent } from '../../../shared/components/avatar/avatar.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';

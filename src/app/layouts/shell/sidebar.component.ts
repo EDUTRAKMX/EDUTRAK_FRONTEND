@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { UiRole } from '../../core/auth/role.model';
 import { ROLE_NAVIGATION } from '../../core/navigation/nav.config';
+import { NAV_ICONS } from '../../core/navigation/nav.icons';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /**
@@ -55,9 +56,10 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
                   @if (link.isActive) {
                     <span class="absolute left-1 top-2 h-5 w-[3px] rounded-[3px] bg-primary" aria-hidden="true"></span>
                   }
-                  <edu-icon [name]="item.icon" [size]="16" />
+                  <edu-icon [name]="icons[item.icon]" [size]="16" />
                   @if (!collapsed()) {
                     <span class="ml-[3px] whitespace-nowrap">{{ item.label }}</span>
+                    @if (item.pending) { <span class="ml-auto rounded-full bg-neutral-bg px-[6px] py-[1px] text-[9px] font-semibold uppercase leading-[normal] text-muted" title="Aún no disponible en esta versión">Pronto</span> }
                   }
                 </a>
               </li>
@@ -69,6 +71,7 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
   `,
 })
 export class SidebarComponent {
+  protected readonly icons = NAV_ICONS;
   readonly role = input.required<UiRole>();
   readonly collapsed = input<boolean>(false);
 

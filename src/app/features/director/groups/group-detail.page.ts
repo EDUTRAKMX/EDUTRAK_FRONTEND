@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, untracked } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { LucideChevronLeft } from '@lucide/angular';
+import { LucideChevronLeft } from '../../../shared/icons/lucide-icons';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { EmptyStateComponent } from '../../../shared/components/state/empty-state.component';
 import { LoadingStateComponent } from '../../../shared/components/state/loading-state.component';

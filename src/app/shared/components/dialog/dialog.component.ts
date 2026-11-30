@@ -12,7 +12,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { LucideIconInput, LucideX } from '@lucide/angular';
+import { LucideIconInput, LucideX } from '../../icons/lucide-icons';
 import { IconComponent } from '../icon/icon.component';
 
 let nextId = 0;
