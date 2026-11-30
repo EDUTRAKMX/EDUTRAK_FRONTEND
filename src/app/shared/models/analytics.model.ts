@@ -24,6 +24,19 @@ export interface Alert {
   readonly resolved_at: string | null;
 }
 
+/** Respuesta de `POST /api/analytics/alerts/recalculate`: qué cambió la reevaluación (bajo demanda; las lecturas nunca recalculan). */
+export interface AlertRecalcResult {
+  readonly group_id: string;
+  readonly student_id: string | null;
+  readonly evaluated_at: string;
+  readonly created: number;
+  readonly updated: number;
+  readonly resolved: number;
+  readonly unchanged: number;
+  /** Alertas sin resolver por regla tras la evaluación. */
+  readonly open_alerts: Readonly<Record<string, number>>;
+}
+
 /** Bloque `grades` de analytics (conteos por categoría; no hay promedios en el contrato). */
 export interface GradesSummary {
   readonly units_total: number;
@@ -95,4 +108,30 @@ export interface UncontractedIndicators {
   readonly average_delta: number | null;
   /** Diferencia de asistencia (pp) entre las últimas 4 semanas y las 4 anteriores. */
   readonly attendance_delta_pp: number | null;
+}
+
+/**
+ * Indicadores por alumno SIN contrato en el backend (promedio, variación de unidades y asistencia reciente contra la
+ * previa), calculados en el mock con los mismos hechos que Analytics. Una implementación HTTP los devolverá `null`.
+ */
+export interface UncontractedStudentIndicator {
+  readonly student_id: string;
+  readonly average_score: number | null;
+  /** Variación (puntos) del promedio de la última unidad con captura frente a la anterior. */
+  readonly average_delta: number | null;
+  readonly last_unit: number | null;
+  readonly attendance_recent_pct: number | null;
+  readonly attendance_previous_pct: number | null;
+}
+
+/**
+ * Series SIN contrato en el backend (asistencia por semana y promedio por materia), calculadas en el mock a partir de los
+ * mismos registros y calificaciones. Una implementación HTTP las construirá en el cliente o las devolverá vacías.
+ */
+export interface UncontractedGroupSeries {
+  readonly group_id: string;
+  readonly group_code: string;
+  /** Últimas semanas con sesiones cerradas (lunes de cada semana), de la más antigua a la más reciente. */
+  readonly weekly: readonly { readonly week_start: string; readonly present: number; readonly late: number; readonly absent: number; readonly justified: number }[];
+  readonly subjects: readonly { readonly assignment_id: string; readonly code: string; readonly name: string; readonly average: number | null; readonly graded: number }[];
 }

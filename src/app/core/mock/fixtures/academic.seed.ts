@@ -10,10 +10,12 @@ import {
   TeachingAssignment,
   Term,
 } from '../../../shared/models/academic.model';
-import { Alert, AlertRule } from '../../../shared/models/analytics.model';
+import { Alert } from '../../../shared/models/analytics.model';
 import { AttendanceRecord, AttendanceSession, AttendanceStatus } from '../../../shared/models/attendance.model';
 import { Grade, SubjectUnit, categoryOfScore } from '../../../shared/models/grades.model';
 import { Justification, JustificationStatus } from '../../../shared/models/justification.model';
+import { FollowUp, composeNote } from '../../../shared/models/tutoring.model';
+import { RULE_DESCRIPTIONS, evaluateGroup } from '../alert-rules';
 import { AttendanceCounts, WINDOW_SESSIONS, buildFacts } from '../facts';
 import { MOCK_ACCOUNTS } from './users.fixture';
 
@@ -45,6 +47,7 @@ export interface Seed {
   readonly records: readonly AttendanceRecord[];
   readonly justifications: readonly Justification[];
   readonly alerts: readonly Alert[];
+  readonly followUps: readonly FollowUp[];
 }
 
 /** Sesiones cerradas sembradas por asignación (2 ventanas de 8) y separación entre ellas. */
@@ -83,6 +86,7 @@ const KIND = {
   justification: 0x3a000000,
   evidence: 0xe7000000,
   alert: 0xa1000000,
+  followup: 0xf0110000,
   person: 0x8a1d0000,
 } as const;
 
@@ -491,6 +495,23 @@ export function buildSeed(): Seed {
     records[i] = { ...rec, status, method: 'MANUAL' };
     if (jStatus) makeJustification(rec.id, jStatus);
   }
+  // Casos para el tutor demo (tutors[0], grupo 5A): solicitudes pendientes de SU revisión en materias de otros docentes.
+  const tutorGroup = groups.find((g) => g.academic_term_id === TERMS[2].id && g.tutor_id === tutors[0].id);
+  if (tutorGroup) {
+    const others = assignments.filter((a) => a.group_id === tutorGroup.id && a.teacher_id !== teachers[0].id);
+    others.slice(0, 4).forEach((asg, ai) => {
+      const last = sessions.filter((x) => x.teaching_assignment_id === asg.id).at(-1);
+      const mine = subjectEnrollments.filter((x) => x.teaching_assignment_id === asg.id);
+      if (!last) return;
+      [0, 1].forEach((k) => {
+        const se = mine[1 + ai * 2 + k];
+        const rec = se ? records.find((r) => r.subject_enrollment_id === se.id && r.attendance_session_id === last.id) : undefined;
+        if (!rec || justified.has(rec.id)) return;
+        records[recordIdx.get(rec.id) as number] = { ...rec, status: 'ABSENT', method: 'MANUAL' };
+        makeJustification(rec.id, k === 0 ? 'PENDING_TUTOR' : ai % 2 === 0 ? 'TUTOR_REJECTED' : 'PENDING_TEACHER');
+      });
+    });
+  }
   const pool: JustificationStatus[] = ['PENDING_TUTOR', 'PENDING_TUTOR', 'PENDING_TEACHER', 'PENDING_TEACHER', 'TUTOR_REJECTED', 'TEACHER_REJECTED'];
   records.forEach((rec, i) => {
     if (justified.has(rec.id)) return;
@@ -498,61 +519,50 @@ export function buildSeed(): Seed {
     else if (rec.status === 'ABSENT' && i % 5 === 0) makeJustification(rec.id, pool[i % pool.length]);
   });
 
-  // Alertas persistidas (última recalculación): se derivan de los hechos con las reglas del backend
-  const facts = buildFacts({ subjectEnrollments, assignments, units, grades, sessions, records });
-  const termOf = new Map(TERMS.map((t) => [t.id, t]));
-  const studentById = new Map(studentPool.map((s) => [s.id, s]));
-  const assignmentById = new Map(assignments.map((a) => [a.id, a]));
-  const groupById = new Map(groups.map((g) => [g.id, g]));
+  // Alertas persistidas (última recalculación): las produce el MISMO evaluador de reglas que usa «Actualizar alertas»
+  // (alert-rules.ts, espejo de analytics/domain/rules.go), para que la recalculación sea coherente con la semilla.
   const evaluated = '2026-11-20T15:00:00Z';
-  const rules: Record<AlertRule, string> = {
-    GRADE_NA_UNIT: 'A captured unit grade is below 80 (category NA).',
-    UNJUSTIFIED_ABSENCES: 'ABSENT records of closed sessions in one subject reach the configured threshold.',
-    ATTENDANCE_DROP: 'Attendance of the recent window dropped against the previous one.',
-    PENDING_JUSTIFICATIONS: 'Justification requests are waiting for a decision.',
-  };
-  for (const f of facts) {
-    const student = studentById.get(f.student_id);
-    const a = assignmentById.get(f.teaching_assignment_id);
-    const g = groupById.get(f.group_id);
-    if (!student || !a || !g) continue;
-    const term = termOf.get(g.academic_term_id);
-    if (!term) continue;
-    const push = (rule: AlertRule, message: string, evidence: Record<string, unknown>): void => {
+  const termById = new Map(TERMS.map((t) => [t.id, t]));
+  const evalSource = { terms: TERMS, groups, enrollments, assignments, subjectEnrollments, units, grades, sessions, records, justifications };
+  for (const g of groups) {
+    if (g.academic_term_id !== TERMS[2].id) continue;
+    for (const c of evaluateGroup(evalSource, g.id)) {
       alerts.push({
-        id: uid(KIND.alert, alertSeq++),
-        rule,
-        rule_description: rules[rule],
-        status: rnd() < 0.75 ? 'OPEN' : 'ACKNOWLEDGED',
-        message,
-        evidence,
-        student,
-        group: { id: g.id, code: g.code },
-        academic_term: { id: term.id, name: term.name },
-        subject: { subject_enrollment_id: f.id, code: a.subject_code, name: a.subject_name },
-        created_at: evaluated,
-        updated_at: evaluated,
-        evaluated_at: evaluated,
-        resolved_at: null,
-      });
-    };
-    const na = f.scores.filter((s) => s < 80);
-    if (na.length > 0) {
-      push('GRADE_NA_UNIT', `${na.length} unidad(es) con categoría NA en ${a.subject_name}`, { na_units: na.length, scores: na });
-    }
-    const absent = f.recent.absent + f.previous.absent;
-    if (absent >= 3) {
-      push('UNJUSTIFIED_ABSENCES', `${absent} faltas sin justificar en ${a.subject_name}`, { unjustified_absences: absent, threshold: 3 });
-    }
-    const recent = pct(f.recent);
-    const previous = pct(f.previous);
-    if (recent !== null && previous !== null && previous - recent >= 20) {
-      push('ATTENDANCE_DROP', `La asistencia bajó ${round2(previous - recent)} puntos en ${a.subject_name}`, {
-        recent_pct: recent,
-        previous_pct: previous,
-        threshold_points: 20,
+        id: uid(KIND.alert, alertSeq++), rule: c.rule, rule_description: RULE_DESCRIPTIONS[c.rule], status: rnd() < 0.75 ? 'OPEN' : 'ACKNOWLEDGED',
+        message: c.message, evidence: c.evidence, student: c.student, group: { id: g.id, code: g.code },
+        academic_term: { id: g.academic_term_id, name: termById.get(g.academic_term_id)?.name ?? g.academic_term_name },
+        subject: c.subject, created_at: evaluated, updated_at: evaluated, evaluated_at: evaluated, resolved_at: null,
       });
     }
+  }
+
+  // Seguimientos tutoriales (historial append-only). El tutor es el titular actual del grupo. `next_review_date` es la
+  // extensión demostrativa de Figma («Próxima revisión»), sin contrato en el backend.
+  const followUps: FollowUp[] = [];
+  const NOTES: readonly [string, string, string][] = [
+    ['Buen desempeño general, con dudas puntuales en la unidad en curso.', 'Se revisaron los temas pendientes y se compartió material de apoyo.', 'Entregar los ejercicios pendientes antes de la siguiente revisión.'],
+    ['Faltas recientes por motivos de transporte.', 'Se dialogó sobre alternativas de horario y se explicó el proceso de justificantes.', 'Presentar su justificante a tiempo y avisar ante nuevas ausencias.'],
+    ['Calificación baja en la primera unidad.', 'Se acordó un plan de estudio semanal y asesoría con el profesor.', 'Asistir a la asesoría y dar seguimiento en dos semanas.'],
+  ];
+  const addFollowUp = (g: Group, student: Person, date: string, variant: number, next: string | null): void => {
+    const author = tutors.find((t) => t.id === g.tutor_id);
+    if (!author) return;
+    const [observation, action, agreement] = NOTES[variant % NOTES.length];
+    const n = followUps.length + 1;
+    followUps.push({
+      id: uid(KIND.followup, n), student, group: { id: g.id, code: g.code }, academic_term: { id: g.academic_term_id, name: g.academic_term_name },
+      author: { id: author.id, name: personName(author) }, followup_date: date, note: composeNote({ observation, action, agreement }),
+      created_at: `${date}T16:00:00Z`, next_review_date: next,
+    });
+  };
+  const SEED_DATES = ['2026-09-22', '2026-10-07', '2026-10-21', '2026-11-04', '2026-11-13'];
+  const NEXT = ['2026-11-24', '2026-11-25', '2026-11-27', '2026-12-04', null, '2026-11-18'] as const;
+  for (const g of groups.filter((x) => x.academic_term_id === TERMS[2].id && x.tutor_id)) {
+    const active = enrollments.filter((e) => e.group_id === g.id && e.status === 'ACTIVE').map((e) => e.student);
+    active.slice(0, g.code === '5A' ? 9 : 3).forEach((st, i) => {
+      addFollowUp(g, st, SEED_DATES[i % SEED_DATES.length], i, NEXT[i % NEXT.length]);
+      if (i % 3 === 0) addFollowUp(g, st, SEED_DATES[(i + 2) % SEED_DATES.length], i + 1, null);
+    });
   }
 
   return {
@@ -574,5 +584,6 @@ export function buildSeed(): Seed {
     records,
     justifications,
     alerts,
+    followUps,
   };
 }

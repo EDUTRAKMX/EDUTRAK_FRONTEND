@@ -10,6 +10,7 @@ import { JUSTIFICATION_REPOSITORY } from './justification.repository';
 import { lazyRepository } from './lazy-repository';
 import { SCHEDULE_REPOSITORY } from './schedule.repository';
 import { TERM_REPOSITORY } from './term.repository';
+import { TUTORING_REPOSITORY } from './tutoring.repository';
 
 /**
  * Crea la implementación mock (importada de forma diferida) si `dataSource` es `mock`; si no, falla con un mensaje
@@ -42,6 +43,7 @@ export function provideDataSources(): EnvironmentProviders {
     { provide: ATTENDANCE_DEMO_TOOLS, useFactory: mock(() => import('../mock/mock-attendance.repository').then((m) => m.MockAttendanceRepository)) },
     { provide: GRADES_REPOSITORY, useFactory: mock(() => import('../mock/mock-grades.repository').then((m) => m.MockGradesRepository)) },
     { provide: JUSTIFICATION_REPOSITORY, useFactory: mock(() => import('../mock/mock-justification.repository').then((m) => m.MockJustificationRepository)) },
+    { provide: TUTORING_REPOSITORY, useFactory: mock(() => import('../mock/mock-tutoring.repository').then((m) => m.MockTutoringRepository)) },
   ];
   return makeEnvironmentProviders(providers);
 }

@@ -15,12 +15,13 @@ import { Alert } from '../../shared/models/analytics.model';
 import { AttendanceRecord, AttendanceSession } from '../../shared/models/attendance.model';
 import { Grade, SubjectUnit } from '../../shared/models/grades.model';
 import { Justification } from '../../shared/models/justification.model';
+import { FollowUp } from '../../shared/models/tutoring.model';
 import { SubjectEnrollmentFact, buildFacts } from './facts';
 import { buildSeed } from './fixtures/academic.seed';
 
 /**
  * Base de datos en memoria del entorno mock: UNA sola fuente para todos los repositorios y para todos los roles
- * (Director, Profesor y, más adelante, Tutor y Alumno). Las mutaciones simuladas (crear periodo, capturar una
+ * (Director, Profesor, Tutor y, más adelante, Alumno). Las mutaciones simuladas (crear periodo, capturar una
  * calificación, abrir y cerrar una sesión de asistencia, resolver un justificante…) viven aquí, de modo que se
  * reflejan en todas las pantallas durante la sesión de demostración. Recargar la página reinicia los datos.
  * Solo la usan los repositorios mock, nunca los componentes.
@@ -48,6 +49,8 @@ export class MockDatabase {
   records: AttendanceRecord[] = [...this.seed.records];
   justifications: Justification[] = [...this.seed.justifications];
   alerts: Alert[] = [...this.seed.alerts];
+  /** Historial de seguimientos tutoriales (append-only: solo se agregan registros). */
+  followUps: FollowUp[] = [...this.seed.followUps];
 
   /** Token QR vigente por sesión (solo simulación; el backend guarda únicamente el SHA-256). */
   readonly qrTokens = new Map<string, { token: string; expiresAt: number }>();

@@ -12,6 +12,7 @@ import { UI_ROLES, UiRole } from './core/auth/role.model';
 import { ROLE_NAVIGATION, navPathsFor } from './core/navigation/nav.config';
 import { DIRECTOR_ROUTES } from './features/director/director.routes';
 import { PROFESSOR_ROUTES } from './features/professor/professor.routes';
+import { TUTOR_ROUTES } from './features/tutor/tutor.routes';
 
 /**
  * Rutas por rol bajo el shell. Fase 1: `inicio` carga la pantalla temporal de demostración y el
@@ -20,8 +21,8 @@ import { PROFESSOR_ROUTES } from './features/professor/professor.routes';
  */
 function roleRoutes(role: UiRole): Routes {
   const { basePath } = ROLE_NAVIGATION[role];
-  // Rutas reales ya implementadas para el rol (Fases 3 y 4: Director y Profesor); el resto de destinos del menú sigue con marcador.
-  const real: Routes = role === 'director' ? DIRECTOR_ROUTES : role === 'profesor' ? PROFESSOR_ROUTES : [];
+  // Rutas reales ya implementadas para el rol (Fases 3, 4 y 5: Director, Profesor y Tutor); el resto de destinos del menú sigue con marcador.
+  const real: Routes = role === 'director' ? DIRECTOR_ROUTES : role === 'profesor' ? PROFESSOR_ROUTES : role === 'tutor' ? TUTOR_ROUTES : [];
   const realPaths = new Set(real.map((r) => r.path));
   return [
     {

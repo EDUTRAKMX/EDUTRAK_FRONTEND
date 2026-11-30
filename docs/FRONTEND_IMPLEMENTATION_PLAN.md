@@ -75,7 +75,7 @@ al resolver `TERM_REPOSITORY` (mensaje explícito).
 | **2** | **Login (sin diseño en Figma), cambio obligatorio de contraseña, acceso denegado, sesión mock, guards por rol, cierre de sesión, menú de usuario** | ☑ ver progreso |
 | **3** | **Director: Inicio, Periodos, Grupos, Detalle del grupo (Resumen/Alumnos), Horarios; modales y bottom sheets** | ☑ ver progreso |
 | **4** | **Profesor: Inicio, Mis grupos, Horario, Asistencia (QR real rotativo, manual, NFC solo demostración, cierre), Calificaciones, Justificantes** | ☑ ver progreso |
-| 5 | Tutor: alumnos, seguimientos, alertas, estadísticas, justificantes | ☐ |
+| **5** | **Tutor: Inicio, Mis alumnos (+ detalle), Seguimientos (append-only), Justificantes (etapa del Tutor), Alertas (+ detalle explicable y recálculo), Estadísticas** | ☑ ver progreso |
 | 6 | Alumno: inicio, horario, calificaciones, asistencia, justificaciones + modales | ☐ |
 | 7 | Revisión: rutas, interacciones, comparación Figma, Desktop/Mobile, consola, build, documentación | ☐ |
 

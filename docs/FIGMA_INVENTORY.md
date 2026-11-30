@@ -120,16 +120,18 @@ Los 25 frames del alcance (11 Desktop + 14 Mobile) se consultaron con Chrome y c
 
 | Pantalla | Desktop | Mobile | Ruta propuesta | Interacciones | Estado |
 |---|---|---|---|---|---|
-| Inicio | `161:2153` | `201:2709` | `/tutor/inicio` | casos a revisar, seguimientos | ◐ (demo temporal) |
-| Mis alumnos | `183:12840` | `201:2825` | `/tutor/alumnos` | búsqueda/filtro | ☐ |
-| Mis alumnos · Alumno detalle | `183:13221` | `201:3565` | `/tutor/alumnos/:id` | resumen académico, nuevo seguimiento | ☐ |
-| Justificantes | `183:13667` | `201:3761` (Solicitud de justificantes) | `/tutor/justificantes` | aprobar/rechazar con comentario | ☐ |
-| Seguimientos | `183:14062` | `201:3161` | `/tutor/seguimientos` | historial, crear (no editable) | ☐ |
-| Alertas | `186:14270` | `201:3256` | `/tutor/alertas` | reconocer/resolver, recalcular | ☐ |
-| Alertas · Detalle | `187:19220` | `201:3411` | `/tutor/alertas/:id` | detalle | ☐ |
-| Estadísticas | `186:14358` | `201:3503` | `/tutor/estadisticas` | gráficas (datos simulados) | ☐ |
-| Status Sheet | — | `201:3952` | componente móvil | hoja de estado | ☐ |
+| Inicio | `161:2153` | `201:2709` | `/tutor/inicio` | casos a revisar, seguimientos | ☑ |
+| Mis alumnos | `183:12840` | `201:2825` | `/tutor/alumnos` | búsqueda/filtro | ☑ |
+| Mis alumnos · Alumno detalle | `183:13221` | `201:3565` | `/tutor/alumnos/:studentId` | resumen académico, nuevo seguimiento | ☑ |
+| Justificantes | `183:13667` | `201:3761` (Solicitud de justificantes) | `/tutor/justificantes` | aprobar/rechazar con comentario | ☑ |
+| Seguimientos | `183:14062` | `201:3161` | `/tutor/seguimientos` | historial, crear (no editable) | ☑ |
+| Alertas | `186:14270` | `201:3256` | `/tutor/alertas` | registrar seguimiento, actualizar alertas (no hay reconocer/resolver en el backend) | ☑ |
+| Alertas · Detalle | `187:19220` | `201:3411` | `/tutor/alertas/:alertId` | detalle | ☑ |
+| Estadísticas | `186:14358` | `201:3503` | `/tutor/estadisticas` | gráficas (datos simulados) | ☑ |
+| Status Sheet | — | `201:3952` | componente móvil | hoja de estado | ☑ |
 | Menú móvil | — | `225:5381` | shell | navegación | ☑ |
+
+> Fase 5: las 8 pantallas Desktop y las 10 referencias Mobile del Tutor se implementaron y compararon con Chrome (capturas en `.design-reference/phase5/`, fuera de Git). Frames móviles: `201:3411` y `201:3761` se vieron solo en capturas vecinas (la carga directa de `201:3411` falló) y el menú `225:5381` es la referencia de la Fase 1. Hallazgos: Figma pide 4 campos de seguimiento (el backend guarda un solo `note` + fecha); «Severidad» y «Marcar como resuelta» de Alertas no existen en el backend; el detalle del alumno trae 6 pestañas pero solo hay frame del Resumen; el frame móvil de Alertas termina en una tarjeta de grupo sin equivalente; Estadísticas móvil muestra tarjetas plegadas; el botón principal móvil de Seguimientos dice «Ver horario». «Status Sheet» `201:3952` es el bottom sheet «Razón de la solicitud» (no una ruta).
 
 ## Funcionalidades sin diseño o sin contrato (registro)
 
