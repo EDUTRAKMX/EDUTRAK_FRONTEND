@@ -58,3 +58,45 @@ export const JUSTIFICATION_STATUS_LABEL: Readonly<Record<JustificationStatus, st
   TEACHER_REJECTED: 'Rechazado por profesor',
   JUSTIFIED: 'Justificado',
 };
+
+/** Límites del backend para la solicitud (`internal/justifications/domain`): motivo ≤ 2000, ≤ 5 archivos PDF/JPG/PNG de ≤ 10 MiB. */
+export const MAX_REASON_LENGTH = 2000;
+export const MAX_EVIDENCE_FILES = 5;
+export const MAX_EVIDENCE_BYTES = 10 * 1024 * 1024;
+export const EVIDENCE_MIME_TYPES: readonly JustificationEvidence['mime_type'][] = ['application/pdf', 'image/jpeg', 'image/png'];
+
+/**
+ * Metadatos de una evidencia seleccionada. DEMOSTRACIÓN: el contenido del archivo NUNCA se guarda (ni en memoria compartida,
+ * ni en el almacenamiento del navegador); la implementación HTTP real enviará `multipart/form-data` (`attendance_record_id`
+ * y `reason` ANTES de los archivos del campo `evidence`).
+ */
+export interface EvidenceDraft {
+  readonly original_filename: string;
+  readonly mime_type: JustificationEvidence['mime_type'];
+  readonly size_bytes: number;
+}
+
+/** Cuerpo de `POST /api/justifications` (el alumno sale del token: `student_id` NO se envía). */
+export interface CreateJustificationRequest {
+  readonly attendance_record_id: string;
+  readonly reason: string;
+  readonly evidence?: readonly EvidenceDraft[];
+}
+
+export const JUSTIFICATION_ERROR_TEXT: Readonly<Record<string, string>> = {
+  reason_required: 'Escribe el motivo de la solicitud.',
+  reason_too_long: 'El motivo supera los 2000 caracteres.',
+  attendance_record_not_found: 'La falta seleccionada no existe.',
+  absence_not_eligible: 'Solo una falta registrada (no un retardo ni una asistencia) puede justificarse.',
+  justification_exists: 'Esta falta ya tiene una solicitud abierta o aprobada.',
+  subject_enrollment_inactive: 'Tu inscripción a la materia no está activa.',
+  term_closed: 'El periodo está cerrado.',
+  too_many_files: 'Puedes adjuntar hasta 5 archivos.',
+  evidence_too_large: 'Cada archivo puede pesar hasta 10 MB.',
+  unsupported_evidence_type: 'La evidencia debe ser PDF, JPG o PNG.',
+  empty_evidence: 'El archivo está vacío.',
+  forbidden: 'No tienes permiso para esta acción.',
+  justification_finalized: 'La solicitud ya fue resuelta.',
+  wrong_review_stage: 'La solicitud no espera esta etapa de revisión.',
+  comment_required: 'Escribe el motivo del rechazo.',
+};

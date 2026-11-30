@@ -85,8 +85,8 @@ export class MockGroupRepository implements GroupRepository {
 
   listEnrollments(groupId: string): Observable<readonly Enrollment[]> {
     return mockCall(() => {
-      this.directorOnly(); // backend: solo DIRECTOR y el tutor del grupo
-      this.find(groupId);
+      const group = this.find(groupId);
+      if (!this.actor.isDirector && !(this.actor.isTutor && group.tutor_id === this.actor.userId)) this.actor.forbidden(); // backend: solo DIRECTOR y el tutor del grupo
       return this.db.enrollments.filter((e) => e.group_id === groupId);
     });
   }
@@ -118,7 +118,7 @@ export class MockGroupRepository implements GroupRepository {
     return mockCall(() => {
       this.find(groupId);
       if (!this.canSee(groupId)) this.actor.forbidden();
-      return this.db.assignments.filter((a) => a.group_id === groupId && this.actor.ownsAssignment(a.teacher_id));
+      return this.db.assignments.filter((a) => a.group_id === groupId && this.actor.canSeeAssignment(a));
     });
   }
 
@@ -132,7 +132,7 @@ export class MockGroupRepository implements GroupRepository {
   }
 
   listAllAssignments(): Observable<readonly TeachingAssignment[]> {
-    return mockCall(() => this.db.assignments.filter((a) => this.actor.ownsAssignment(a.teacher_id)));
+    return mockCall(() => this.db.assignments.filter((a) => this.actor.canSeeAssignment(a)));
   }
 
   createAssignment(groupId: string, request: CreateAssignmentRequest): Observable<TeachingAssignment> {
@@ -168,12 +168,13 @@ export class MockGroupRepository implements GroupRepository {
 
   /** Operaciones exclusivas del DIRECTOR (un docente no modifica grupos, tutores, inscripciones ni asignaciones). */
   private directorOnly(): void {
-    if (this.actor.isTeacherOnly) this.actor.forbidden();
+    if (!this.actor.isDirector) this.actor.forbidden();
   }
 
-  /** Docente: solo grupos donde tiene una asignación; el resto de roles ve todo en esta fase. */
+  /** Alcance por relación (ver `MockActor.canSeeGroup`). */
   private canSee(groupId: string): boolean {
-    return !this.actor.isTeacherOnly || this.db.assignments.some((a) => a.group_id === groupId && a.teacher_id === this.actor.userId);
+    const group = this.db.groups.find((g) => g.id === groupId);
+    return !!group && this.actor.canSeeGroup(group);
   }
 
   private find(id: string): Group {

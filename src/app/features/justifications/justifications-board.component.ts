@@ -25,7 +25,8 @@ import { loadable } from '../../shared/utils/loadable';
 
 type Tab = 'pending' | 'resolved' | 'tutor';
 const DECISION_ERROR: Record<string, string> = {
-  justification_not_pending: 'La solicitud ya no está pendiente de tu decisión.',
+  justification_finalized: 'La solicitud ya fue resuelta.',
+  wrong_review_stage: 'La solicitud ya no espera tu decisión.',
   absence_not_eligible: 'La falta ya no está registrada como falta: no se realizó ningún cambio.',
   comment_required: 'Escribe el motivo del rechazo.',
   forbidden: 'No tienes permiso para decidir esta solicitud.',

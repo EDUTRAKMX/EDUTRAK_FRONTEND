@@ -3,7 +3,7 @@ import { Observable } from 'rxjs';
 import { ApiError } from '../data/api-error';
 import { GradesRepository } from '../data/grades.repository';
 import { TeachingAssignment } from '../../shared/models/academic.model';
-import { AssignmentGradeTable, CaptureGradeRequest, Grade, categoryOfScore } from '../../shared/models/grades.model';
+import { AssignmentGradeTable, CaptureGradeRequest, Grade, StudentGradesSheet, categoryOfScore } from '../../shared/models/grades.model';
 import { MockActor } from './mock-actor';
 import { MockDatabase } from './mock-database';
 import { mockCall } from './simulate-latency';
@@ -23,6 +23,33 @@ function assertScore(score: number): void {
 export class MockGradesRepository implements GradesRepository {
   private readonly db = inject(MockDatabase);
   private readonly actor = inject(MockActor);
+
+  studentGrades(studentId: string): Observable<StudentGradesSheet> {
+    return mockCall(() => {
+      if (!this.db.students.some((s) => s.id === studentId)) throw new ApiError(404, 'student_not_found', 'student not found');
+      const own = this.actor.isStudent && this.actor.userId === studentId;
+      const assignmentOf = (id: string) => this.db.assignments.find((a) => a.id === id)!;
+      const enrollments = this.db.subjectEnrollments.filter((se) => se.student_id === studentId && (this.actor.isDirector || own || this.actor.canSeeAssignment(assignmentOf(se.teaching_assignment_id))));
+      if (!this.actor.isDirector && !own && enrollments.length === 0) this.actor.forbidden();
+      if (this.actor.isStudentOnly && !own) this.actor.forbidden();
+      const grades = new Map(this.db.grades.map((g) => [`${g.subject_enrollment_id}|${g.subject_unit_id}`, g]));
+      const data = enrollments.map((se) => {
+        const a = assignmentOf(se.teaching_assignment_id);
+        const group = this.db.groups.find((g) => g.id === a.group_id)!;
+        const units = this.db.units.filter((u) => u.subject_id === a.subject_id).sort((x, y) => x.unit_number - y.unit_number);
+        return {
+          subject_enrollment_id: se.id, teaching_assignment_id: a.id, attempt_number: se.attempt_number, status: se.status,
+          academic_term: { id: group.academic_term_id, name: group.academic_term_name }, group_code: a.group_code,
+          subject: { id: a.subject_id, code: a.subject_code, name: a.subject_name },
+          units: units.map((u) => {
+            const g = grades.get(`${se.id}|${u.id}`);
+            return { subject_unit_id: u.id, unit_number: u.unit_number, unit_name: u.name, grade: g ? { id: g.id, score: g.score, category: categoryOfScore(g.score), updated_at: g.updated_at } : null };
+          }),
+        };
+      });
+      return { student_id: studentId, data };
+    });
+  }
 
   assignmentTable(assignmentId: string): Observable<AssignmentGradeTable> {
     return mockCall(() => {

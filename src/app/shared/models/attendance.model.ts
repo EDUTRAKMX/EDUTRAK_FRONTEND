@@ -100,3 +100,48 @@ export interface AssignmentAttendanceSummary {
 export function qrPayload(token: QrToken): string {
   return JSON.stringify({ s: token.attendance_session_id, t: token.token });
 }
+
+/** Registro de `GET /api/attendance/students/{id}` (historial propio del alumno). */
+export interface StudentAttendanceRecord {
+  readonly id: string;
+  readonly attendance_session_id: string;
+  /** `YYYY-MM-DD`. */
+  readonly session_date: string;
+  readonly status: AttendanceStatus;
+  readonly method: AttendanceMethod;
+  readonly recorded_at: string;
+}
+
+/** Una materia (inscripción) del historial de asistencia de un alumno. */
+export interface StudentAttendanceItem {
+  readonly subject_enrollment_id: string;
+  readonly teaching_assignment_id: string;
+  readonly attempt_number: number;
+  readonly academic_term: { readonly id: string; readonly name: string };
+  readonly group_code: string;
+  readonly subject: { readonly id: string; readonly code: string; readonly name: string };
+  readonly attendance: StudentAttendanceIndicators;
+  /** Más recientes primero. Solo existen los registros: el backend no lista las sesiones sin registro de un alumno. */
+  readonly records: readonly StudentAttendanceRecord[];
+}
+
+export interface StudentAttendanceHistory {
+  readonly student_id: string;
+  readonly data: readonly StudentAttendanceItem[];
+}
+
+/** Textos para los errores del check-in (`POST /api/attendance/sessions/{id}/check-in`). */
+export const CHECK_IN_ERROR_TEXT: Readonly<Record<string, string>> = {
+  qr_token_required: 'Falta el contenido del código QR.',
+  invalid_qr_payload: 'El contenido no es un código QR de EDUTRAK válido.',
+  invalid_qr_token: 'El código QR no es válido o ya fue reemplazado. Escanea el que muestra el profesor ahora.',
+  qr_expired: 'El código QR venció. Escanea el que muestra el profesor ahora.',
+  attendance_session_not_found: 'La sesión de asistencia no existe.',
+  session_closed: 'La sesión de asistencia ya está cerrada.',
+  attendance_already_registered: 'Ya registraste tu asistencia en esta sesión.',
+  not_enrolled: 'No estás inscrito en esta materia.',
+  subject_enrollment_inactive: 'Tu inscripción a la materia no está activa.',
+  term_closed: 'El periodo está cerrado.',
+  network_not_allowed: 'Solo puedes registrar asistencia desde la red institucional.',
+  forbidden: 'No tienes permiso para registrar asistencia.',
+};

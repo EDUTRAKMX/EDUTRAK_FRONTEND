@@ -75,3 +75,25 @@ export function categoryOfScore(score: number): GradeCategory {
   if (score < 100) return 'DE';
   return 'AU';
 }
+
+/** Una materia de `GET /api/students/{id}/grades` (una unidad sin calificación es `grade: null`, nunca 0.00). */
+export interface StudentSubjectGrades {
+  readonly subject_enrollment_id: string;
+  readonly teaching_assignment_id: string;
+  readonly attempt_number: number;
+  readonly status: string;
+  readonly academic_term: { readonly id: string; readonly name: string };
+  readonly group_code: string;
+  readonly subject: { readonly id: string; readonly code: string; readonly name: string };
+  readonly units: readonly {
+    readonly subject_unit_id: string;
+    readonly unit_number: number;
+    readonly unit_name: string;
+    readonly grade: { readonly id: string; readonly score: number; readonly category: GradeCategory; readonly updated_at: string } | null;
+  }[];
+}
+
+export interface StudentGradesSheet {
+  readonly student_id: string;
+  readonly data: readonly StudentSubjectGrades[];
+}

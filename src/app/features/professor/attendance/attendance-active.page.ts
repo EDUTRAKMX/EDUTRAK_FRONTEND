@@ -200,6 +200,11 @@ const MANUAL_ERROR: Record<string, string> = {
             </select>
             <button type="button" class="h-9 shrink-0 rounded-control bg-warning-fg px-3 text-[12px] font-semibold text-white disabled:opacity-50" [disabled]="busy() || pendingRows().length === 0" (click)="simulate(kind)">{{ kind === 'nfc' ? 'Simular toque' : 'Simular escaneo' }}</button>
           </div>
+          @if (kind === 'qr' && payload()) {
+            <label class="flex flex-col gap-1 text-[11px] font-semibold text-warning-fg">Contenido del QR vigente (para la demo del Alumno)
+              <input type="text" readonly data-demo-qr-payload class="h-9 w-full rounded-control border border-border bg-surface px-2 font-mono text-[11px] font-normal text-ink" [value]="payload()" (focus)="$any($event.target).select()" />
+            </label>
+          }
         </div>
       }
     </ng-template>

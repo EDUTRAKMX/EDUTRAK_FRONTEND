@@ -1,6 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import { Observable } from 'rxjs';
-import { DecisionRequest, Justification, JustificationStatus } from '../../shared/models/justification.model';
+import { CreateJustificationRequest, DecisionRequest, Justification, JustificationStatus } from '../../shared/models/justification.model';
 
 /**
  * Justificantes (`/api/justifications`). Flujo: Alumno → Tutor → Profesor.
@@ -10,6 +10,11 @@ import { DecisionRequest, Justification, JustificationStatus } from '../../share
  *  - La decisión del tutor (`tutorDecision`) la usará el módulo Tutor; se incluye para que comparta el mismo estado.
  */
 export interface JustificationRepository {
+  /**
+   * `POST /api/justifications` (solo STUDENT, sobre una falta PROPIA en estado ABSENT; nace en `PENDING_TUTOR` y NO cambia la
+   * asistencia). 409 `justification_exists` | `absence_not_eligible` | `term_closed`; 422 `reason_required` | `too_many_files`…
+   */
+  create(request: CreateJustificationRequest): Observable<Justification>;
   list(filter?: { readonly status?: JustificationStatus }): Observable<readonly Justification[]>;
   getById(id: string): Observable<Justification>;
   teacherDecision(id: string, request: DecisionRequest): Observable<Justification>;

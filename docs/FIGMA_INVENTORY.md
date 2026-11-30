@@ -65,14 +65,16 @@ píldora de periodo `rgba(32,138,99,.12)` / `#208a63`. Tipografía: **Inter** (3
 
 | Pantalla | Desktop | Mobile | Ruta propuesta | Interacciones | Estado |
 |---|---|---|---|---|---|
-| Inicio | `134:5465` | `183:11040` | `/alumno/inicio` | indicadores, horario de hoy, avisos | ◐ (demo temporal) |
-| Horario | `159:1648` | `183:11189` | `/alumno/horario` | semana/día | ☐ |
-| Mis calificaciones | `133:5148` | `183:11207` | `/alumno/calificaciones` | consulta por unidad/categoría | ☐ |
-| Mi asistencia | `151:2` | `183:11535` | `/alumno/asistencia` | historial, QR check-in (simulado) | ☐ |
-| Mis justificaciones | `159:1871` | `183:11391` | `/alumno/justificantes` | lista, filtros, abrir detalle | ☐ |
-| Modal solicitar justificante | `156:59` (587 px) | `183:11724` (bottom sheet) | modal | formulario, adjuntos ≤10 MB | ☐ |
-| Modal ver justificante | `158:1381` (587 px) | `183:11770` (bottom sheet) | modal | detalle, estado | ☐ |
+| Inicio | `134:5465` | `183:11040` | `/alumno/inicio` | indicadores, horario de hoy, avisos | ☑ |
+| Horario | `159:1648` | `183:11189` | `/alumno/horario` | semana/día | ☑ |
+| Mis calificaciones | `133:5148` | `183:11207` | `/alumno/calificaciones` | consulta por unidad/categoría | ☑ |
+| Mi asistencia | `151:2` | `183:11535` | `/alumno/asistencia` | historial, QR check-in (simulado) | ☑ |
+| Mis justificaciones | `159:1871` | `183:11391` | `/alumno/justificantes` | lista, filtros, abrir detalle | ☑ |
+| Modal solicitar justificante | `156:59` (587 px) | `183:11724` (bottom sheet) | modal | formulario, adjuntos ≤10 MB | ☑ |
+| Modal ver justificante | `158:1381` (587 px) | `183:11770` (bottom sheet) | modal | detalle, estado | ☑ |
 | Menú móvil | — | `225:5196` | shell | navegación | ☑ |
+
+> Fase 6: las 7 pantallas/modales Desktop y las 8 referencias Mobile del Alumno se implementaron y compararon con Chrome (capturas en `.design-reference/phase6/`, fuera de Git; todos los frames se inspeccionaron directamente, `183:11391` tras repetir la carga). Rutas: `/alumno/inicio|horario|calificaciones|asistencia|justificantes`. Los modales `156:59` / `158:1381` y sus bottom sheets `183:11724` / `183:11770` son diálogos dentro de Asistencia y Justificantes, no rutas. Menú móvil `225:5196`: referencia de la Fase 1. Hallazgos: escala 0–10 en Calificaciones (backend 0–100); «Promedio», «Estado», «Materias al corriente» y «+2.1 este período» sin contrato; evidencia con WebP (el backend solo PDF/JPG/PNG); motivo en lista + descripción (el backend guarda un solo texto); «#JUS-1042» solo existe como código derivado; sin pantalla de check-in QR en Figma (herramienta demo mínima añadida).
 
 ## Profesor (Professor · Attendance · Grades)
 
