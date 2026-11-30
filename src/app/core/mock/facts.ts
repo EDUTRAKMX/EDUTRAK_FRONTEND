@@ -25,6 +25,11 @@ export interface SubjectEnrollmentFact {
   /** Asistencia de las últimas 8 sesiones cerradas de la asignación y de las 8 anteriores. */
   readonly recent: AttendanceCounts;
   readonly previous: AttendanceCounts;
+  /**
+   * Asistencia de TODAS las sesiones cerradas de la asignación (como Analytics del backend y como el resumen del Tutor y del Alumno).
+   * Las ventanas `recent`/`previous` quedan solo para las comparaciones (variación de asistencia), no para los totales.
+   */
+  readonly all: AttendanceCounts;
 }
 
 export const WINDOW_SESSIONS = 8;
@@ -100,6 +105,7 @@ export function buildFacts(src: FactsSource): SubjectEnrollmentFact[] {
       units_total: unitsOfSubject.get(assignment.subject_id) ?? 3,
       recent: count(recentWindow),
       previous: count(previousWindow),
+      all: count(sessions),
     });
   }
   return facts;

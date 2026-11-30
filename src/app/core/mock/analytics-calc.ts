@@ -31,17 +31,20 @@ export function gradesSummary(facts: readonly SubjectEnrollmentFact[]): GradesSu
   return { units_total: total, units_graded: graded, units_pending: total - graded, na, sa, de, au };
 }
 
-/** Suma numeradores y denominadores de todos los hechos (nunca promedia porcentajes). */
+/**
+ * Suma numeradores y denominadores de todos los hechos (nunca promedia porcentajes). Cuenta TODAS las sesiones cerradas (antes solo las
+ * últimas 16 por asignación, lo que hacía que el Director y el Tutor/Alumno dejaran de coincidir al crecer el historial).
+ */
 export function attendanceSummary(facts: readonly SubjectEnrollmentFact[]): AttendanceSummary {
   let present = 0;
   let late = 0;
   let absent = 0;
   let justified = 0;
   for (const f of facts) {
-    present += f.recent.present + f.previous.present;
-    late += f.recent.late + f.previous.late;
-    absent += f.recent.absent + f.previous.absent;
-    justified += f.recent.justified + f.previous.justified;
+    present += f.all.present;
+    late += f.all.late;
+    absent += f.all.absent;
+    justified += f.all.justified;
   }
   return {
     closed_session_records: present + late + absent + justified,
