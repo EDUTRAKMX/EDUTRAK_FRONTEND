@@ -51,3 +51,11 @@ export function inclusiveDays(start: string, end: string): number {
 export function weeksOf(start: string, end: string): number {
   return Math.round(inclusiveDays(start, end) / 7);
 }
+
+/** Suma días a una fecha `YYYY-MM-DD` (calendario local, sin zonas horarias). */
+export function addDaysIso(value: string, days: number): string {
+  const d = parseIsoDate(value);
+  if (!d) return value;
+  d.setDate(d.getDate() + days);
+  return toIsoDate(d);
+}

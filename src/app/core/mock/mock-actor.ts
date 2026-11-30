@@ -25,6 +25,22 @@ export class MockActor {
     return roles.includes('TEACHER') && !roles.includes('DIRECTOR');
   }
 
+  /** Tutor sin rol de Director: queda limitado a los grupos que tutora AHORA. */
+  get isTutorOnly(): boolean {
+    const roles = this.session.user()?.roles ?? [];
+    return roles.includes('TUTOR') && !roles.includes('DIRECTOR');
+  }
+
+  /** TUTOR o DIRECTOR (los únicos con acceso a Tutoring y Analytics). */
+  get isTutorOrDirector(): boolean {
+    const roles = this.session.user()?.roles ?? [];
+    return roles.includes('TUTOR') || roles.includes('DIRECTOR');
+  }
+
+  get isTutor(): boolean {
+    return this.session.user()?.roles.includes('TUTOR') ?? false;
+  }
+
   /** ¿Puede esta persona operar/ver la asignación de este docente? (Director: sí; docente: solo la suya.) */
   ownsAssignment(teacherId: string): boolean {
     return !this.isTeacherOnly || teacherId === this.userId;

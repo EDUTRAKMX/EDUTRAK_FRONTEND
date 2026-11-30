@@ -73,10 +73,13 @@ export class MockJustificationRepository implements JustificationRepository {
     return j;
   }
 
-  /** TEACHER: solo las de sus asignaciones; DIRECTOR: todas. */
+  /** DIRECTOR: todas; TEACHER: las de sus asignaciones; TUTOR: las de los grupos que tutora AHORA; otro rol: ninguna. */
   private visible(j: Justification): boolean {
-    if (!this.actor.isTeacherOnly) return true;
-    return this.db.assignments.find((a) => a.id === j.teaching_assignment_id)?.teacher_id === this.actor.userId;
+    if (this.actor.isDirector) return true;
+    const assignment = this.db.assignments.find((a) => a.id === j.teaching_assignment_id);
+    if (this.actor.isTeacherOnly) return assignment?.teacher_id === this.actor.userId;
+    if (this.actor.isTutorOnly) return this.db.groups.find((g) => g.id === assignment?.group_id)?.tutor_id === this.actor.userId;
+    return false;
   }
 
   private assertComment(request: DecisionRequest): void {
