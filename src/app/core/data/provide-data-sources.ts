@@ -1,5 +1,7 @@
 import { EnvironmentProviders, Injector, Provider, inject, makeEnvironmentProviders } from '@angular/core';
 import { APP_ENV } from '../config/app-config';
+import { MOCK_WIRING } from '../mock/mock-wiring';
+import type { MockRepositoryKey } from '../mock/mock-wiring.types';
 import { ANALYTICS_REPOSITORY } from './analytics.repository';
 import { ATTENDANCE_DEMO_TOOLS, ATTENDANCE_REPOSITORY } from './attendance.repository';
 import { CATALOG_REPOSITORY } from './catalog.repository';
@@ -14,14 +16,16 @@ import { TERM_REPOSITORY } from './term.repository';
 import { TUTORING_REPOSITORY } from './tutoring.repository';
 
 /**
- * Crea la implementación mock (importada de forma diferida) si `dataSource` es `mock`; si no, falla con un mensaje
- * explícito. Los datos mock y la semilla quedan en un chunk aparte, fuera del bundle inicial.
+ * Crea la implementación mock (importada de forma diferida) si `dataSource` es `mock` Y el build incluye los mocks
+ * (`MOCK_WIRING`, ver `core/mock/mock-wiring.ts`); en cualquier otro caso falla con un mensaje explícito. Nunca se sustituye un
+ * error por datos simulados. En `production` los mocks ni siquiera forman parte del artefacto.
  */
-function mock<T extends object>(load: () => Promise<new () => T>): () => T {
+function mock<T extends object>(key: MockRepositoryKey): () => T {
   return () => {
     const injector = inject(Injector);
-    if (inject(APP_ENV).dataSource === 'mock') return lazyRepository(injector, load);
-    throw new Error('Repositorios HTTP aún no implementados: solo existen los repositorios mock.');
+    const load = MOCK_WIRING.repositories[key];
+    if (inject(APP_ENV).dataSource === 'mock' && load) return lazyRepository(injector, load as () => Promise<new () => T>);
+    throw new Error('Repositorios HTTP aún no implementados: este build no incluye repositorios simulados.');
   };
 }
 
@@ -33,19 +37,20 @@ function mock<T extends object>(load: () => Promise<new () => T>): () => T {
  */
 export function provideDataSources(): EnvironmentProviders {
   const providers: Provider[] = [
-    { provide: TERM_REPOSITORY, useFactory: mock(() => import('../mock/mock-term.repository').then((m) => m.MockTermRepository)) },
-    { provide: GROUP_REPOSITORY, useFactory: mock(() => import('../mock/mock-group.repository').then((m) => m.MockGroupRepository)) },
-    { provide: SCHEDULE_REPOSITORY, useFactory: mock(() => import('../mock/mock-schedule.repository').then((m) => m.MockScheduleRepository)) },
-    { provide: CATALOG_REPOSITORY, useFactory: mock(() => import('../mock/mock-catalog-directory.repositories').then((m) => m.MockCatalogRepository)) },
-    { provide: DIRECTORY_REPOSITORY, useFactory: mock(() => import('../mock/mock-catalog-directory.repositories').then((m) => m.MockDirectoryRepository)) },
-    { provide: ANALYTICS_REPOSITORY, useFactory: mock(() => import('../mock/mock-analytics.repository').then((m) => m.MockAnalyticsRepository)) },
-    { provide: ATTENDANCE_REPOSITORY, useFactory: mock(() => import('../mock/mock-attendance.repository').then((m) => m.MockAttendanceRepository)) },
-    // Solo mock (sin endpoint para el docente): simula check-in QR y toque NFC. Una implementación HTTP no lo proporciona.
-    { provide: ATTENDANCE_DEMO_TOOLS, useFactory: mock(() => import('../mock/mock-attendance.repository').then((m) => m.MockAttendanceRepository)) },
-    { provide: GRADES_REPOSITORY, useFactory: mock(() => import('../mock/mock-grades.repository').then((m) => m.MockGradesRepository)) },
-    { provide: JUSTIFICATION_REPOSITORY, useFactory: mock(() => import('../mock/mock-justification.repository').then((m) => m.MockJustificationRepository)) },
-    { provide: TUTORING_REPOSITORY, useFactory: mock(() => import('../mock/mock-tutoring.repository').then((m) => m.MockTutoringRepository)) },
-    { provide: STUDENT_ATTENDANCE_REPOSITORY, useFactory: mock(() => import('../mock/mock-student-attendance.repository').then((m) => m.MockStudentAttendanceRepository)) },
+    { provide: TERM_REPOSITORY, useFactory: mock('terms') },
+    { provide: GROUP_REPOSITORY, useFactory: mock('groups') },
+    { provide: SCHEDULE_REPOSITORY, useFactory: mock('schedules') },
+    { provide: CATALOG_REPOSITORY, useFactory: mock('catalog') },
+    { provide: DIRECTORY_REPOSITORY, useFactory: mock('directory') },
+    { provide: ANALYTICS_REPOSITORY, useFactory: mock('analytics') },
+    { provide: ATTENDANCE_REPOSITORY, useFactory: mock('attendance') },
+    { provide: GRADES_REPOSITORY, useFactory: mock('grades') },
+    { provide: JUSTIFICATION_REPOSITORY, useFactory: mock('justifications') },
+    { provide: TUTORING_REPOSITORY, useFactory: mock('tutoring') },
+    { provide: STUDENT_ATTENDANCE_REPOSITORY, useFactory: mock('studentAttendance') },
   ];
+  // Herramientas DEMO (check-in simulado y NFC; sin endpoint): solo se registran si el build incluye los mocks. En una ejecución
+  // real el token no existe y las pantallas ocultan esas herramientas (`inject(..., { optional: true })`).
+  if (MOCK_WIRING.enabled) providers.push({ provide: ATTENDANCE_DEMO_TOOLS, useFactory: mock('attendanceDemo') });
   return makeEnvironmentProviders(providers);
 }

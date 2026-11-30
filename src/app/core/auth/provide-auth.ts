@@ -1,8 +1,7 @@
 import { EnvironmentProviders, inject, makeEnvironmentProviders } from '@angular/core';
 import { APP_ENV } from '../config/app-config';
-import { MOCK_ACCOUNTS } from '../mock/fixtures/users.fixture';
-import { MockAuthApi } from '../mock/mock-auth.api';
-import { AUTH_API, DEMO_ACCOUNT_HINTS, DemoAccountHint } from './auth.api';
+import { MOCK_WIRING } from '../mock/mock-wiring';
+import { AUTH_API, DEMO_ACCOUNT_HINTS } from './auth.api';
 import { DemoSessionPersistence, NoSessionPersistence, SESSION_PERSISTENCE } from './session-persistence';
 
 /**
@@ -16,8 +15,9 @@ export function provideAuth(): EnvironmentProviders {
     {
       provide: AUTH_API,
       useFactory: () => {
-        if (inject(APP_ENV).mockAuth) return new MockAuthApi();
-        throw new Error('Autenticación HTTP aún no implementada: solo existe la autenticación simulada (mockAuth).');
+        const env = inject(APP_ENV);
+        if (env.mockAuth && MOCK_WIRING.createAuthApi) return MOCK_WIRING.createAuthApi();
+        throw new Error('Autenticación HTTP aún no implementada: este build no incluye la autenticación simulada.');
       },
     },
     {
@@ -26,15 +26,7 @@ export function provideAuth(): EnvironmentProviders {
     },
     {
       provide: DEMO_ACCOUNT_HINTS,
-      useFactory: (): readonly DemoAccountHint[] =>
-        inject(APP_ENV).mockAuth
-          ? MOCK_ACCOUNTS.map((a) => ({
-              label: a.label,
-              institutionalNumber: a.user.institutional_number,
-              password: a.password,
-              note: a.user.must_change_password ? 'Exige cambiar la contraseña al entrar' : undefined,
-            }))
-          : [],
+      useFactory: () => (inject(APP_ENV).mockAuth ? MOCK_WIRING.accountHints : []),
     },
   ]);
 }
