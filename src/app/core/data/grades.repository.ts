@@ -1,6 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import { Observable } from 'rxjs';
-import { AssignmentGradeTable, CaptureGradeRequest, Grade } from '../../shared/models/grades.model';
+import { AssignmentGradeTable, CaptureGradeRequest, Grade, StudentGradesSheet } from '../../shared/models/grades.model';
 
 /**
  * Calificaciones (`/api/grades`, `/api/teaching-assignments/{id}/grades`). Reglas del backend:
@@ -12,6 +12,11 @@ import { AssignmentGradeTable, CaptureGradeRequest, Grade } from '../../shared/m
  */
 export interface GradesRepository {
   assignmentTable(assignmentId: string): Observable<AssignmentGradeTable>;
+  /**
+   * `GET /api/students/{id}/grades`: STUDENT solo el suyo (otro id → 403), TEACHER solo sus asignaciones, TUTOR sus grupos,
+   * DIRECTOR cualquiera. Una unidad sin calificación es `grade: null` (nunca 0.00).
+   */
+  studentGrades(studentId: string): Observable<StudentGradesSheet>;
   capture(request: CaptureGradeRequest): Observable<Grade>;
   correct(gradeId: string, score: number): Observable<Grade>;
 }

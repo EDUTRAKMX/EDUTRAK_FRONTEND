@@ -20,7 +20,7 @@ export class MockScheduleRepository implements ScheduleRepository {
       const details: ScheduleDetail[] = [];
       for (const slot of this.db.schedules) {
         const a = this.db.assignments.find((x) => x.id === slot.teaching_assignment_id);
-        if (!a || (filter?.group_id && a.group_id !== filter.group_id) || !this.actor.ownsAssignment(a.teacher_id)) continue;
+        if (!a || (filter?.group_id && a.group_id !== filter.group_id) || !this.actor.canSeeAssignment(a)) continue;
         details.push({
           ...slot,
           group_id: a.group_id,
@@ -36,7 +36,7 @@ export class MockScheduleRepository implements ScheduleRepository {
 
   add(assignmentId: string, request: CreateScheduleRequest): Observable<Schedule> {
     return mockCall(() => {
-      if (this.actor.isTeacherOnly) this.actor.forbidden(); // solo el DIRECTOR añade franjas
+      if (!this.actor.isDirector) this.actor.forbidden(); // solo el DIRECTOR añade franjas
       const assignment = this.db.assignments.find((a) => a.id === assignmentId);
       if (!assignment) throw new ApiError(404, 'teaching_assignment_not_found', 'teaching assignment not found');
       const group = this.db.groups.find((g) => g.id === assignment.group_id);

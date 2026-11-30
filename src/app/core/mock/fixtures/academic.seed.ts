@@ -512,6 +512,30 @@ export function buildSeed(): Seed {
       });
     });
   }
+  // Casos para el alumno demo (studentPool[0], grupo 5A): una falta elegible, un retardo, una solicitud en cada etapa y una justificada.
+  if (tutorGroup) {
+    const demo = studentPool[0];
+    const teacherAsg = assignments.find((a) => a.group_id === tutorGroup.id && a.teacher_id === teachers[0].id); // Inglés VII del docente demo
+    const others = assignments.filter((a) => a.group_id === tutorGroup.id && a.id !== teacherAsg?.id).slice(0, 3);
+    const recOf = (asgId: string | undefined, fromEnd: number): AttendanceRecord | undefined => {
+      const se = subjectEnrollments.find((x) => x.teaching_assignment_id === asgId && x.student_id === demo.id);
+      const session = sessions.filter((x) => x.teaching_assignment_id === asgId).at(-fromEnd);
+      return se && session ? records.find((r) => r.subject_enrollment_id === se.id && r.attendance_session_id === session.id) : undefined;
+    };
+    const setStatus = (rec: AttendanceRecord | undefined, status: AttendanceStatus, j: JustificationStatus | null): void => {
+      if (!rec) return;
+      records[recordIdx.get(rec.id) as number] = { ...rec, status, method: 'MANUAL' };
+      if (j) makeJustification(rec.id, j);
+      else justified.add(rec.id); // evita que el relleno aleatorio le asigne una solicitud
+    };
+    setStatus(recOf(teacherAsg?.id, 1), 'ABSENT', null); // falta elegible (Inglés VII: flujo completo con el profesor demo)
+    setStatus(recOf(teacherAsg?.id, 3), 'ABSENT', null); // segunda falta elegible (rechazo del profesor)
+    setStatus(recOf(teacherAsg?.id, 2), 'LATE', null);
+    setStatus(recOf(others[0]?.id, 1), 'ABSENT', 'PENDING_TUTOR');
+    setStatus(recOf(others[1]?.id, 1), 'ABSENT', 'TUTOR_REJECTED');
+    setStatus(recOf(others[1]?.id, 2), 'ABSENT', null); // falta elegible (rechazo del tutor)
+    setStatus(recOf(others[2]?.id, 1), 'JUSTIFIED', 'JUSTIFIED');
+  }
   const pool: JustificationStatus[] = ['PENDING_TUTOR', 'PENDING_TUTOR', 'PENDING_TEACHER', 'PENDING_TEACHER', 'TUTOR_REJECTED', 'TEACHER_REJECTED'];
   records.forEach((rec, i) => {
     if (justified.has(rec.id)) return;
