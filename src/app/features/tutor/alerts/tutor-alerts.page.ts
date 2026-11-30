@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideBellRing, LucideChevronRight, LucideCircleCheck, LucideClock, LucideFileText, LucideRefreshCw, LucideTrendingDown, LucideTriangleAlert, LucideUserRoundX } from '@lucide/angular';
+import { LucideBellRing, LucideChevronRight, LucideCircleCheck, LucideClock, LucideFileText, LucideRefreshCw, LucideTrendingDown, LucideTriangleAlert, LucideUserRoundX } from '../../../shared/icons/lucide-icons';
 import { forkJoin, of, switchMap } from 'rxjs';
 import { ANALYTICS_REPOSITORY, listAllAlerts } from '../../../core/data/analytics.repository';
 import { ApiError } from '../../../core/data/api-error';

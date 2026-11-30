@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, model, output, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { LucideCalendarPlus, LucideCircleAlert } from '@lucide/angular';
+import { LucideCalendarPlus, LucideCircleAlert } from '../../../shared/icons/lucide-icons';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { DialogComponent } from '../../../shared/components/dialog/dialog.component';
 import { FieldComponent } from '../../../shared/components/form/field.component';

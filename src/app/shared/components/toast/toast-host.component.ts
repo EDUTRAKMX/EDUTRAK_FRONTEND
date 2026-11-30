@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { LucideCircleAlert, LucideCircleCheck, LucideIconInput, LucideInfo, LucideX } from '@lucide/angular';
+import { LucideCircleAlert, LucideCircleCheck, LucideIconInput, LucideInfo, LucideX } from '../../icons/lucide-icons';
 import { IconComponent } from '../icon/icon.component';
 import { ToastKind, ToastService } from './toast.service';
 

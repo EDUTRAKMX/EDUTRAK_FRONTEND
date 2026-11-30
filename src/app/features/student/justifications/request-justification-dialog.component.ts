@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { LucideFilePlus, LucideFileText, LucideUploadCloud, LucideX } from '@lucide/angular';
+import { LucideFilePlus, LucideFileText, LucideUploadCloud, LucideX } from '../../../shared/icons/lucide-icons';
 import { ApiError } from '../../../core/data/api-error';
 import { JUSTIFICATION_REPOSITORY } from '../../../core/data/justification.repository';
 import { DialogComponent } from '../../../shared/components/dialog/dialog.component';

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideChevronRight, LucideDownload } from '@lucide/angular';
+import { LucideChevronRight, LucideDownload } from '../../../shared/icons/lucide-icons';
 import { AvatarComponent } from '../../../shared/components/avatar/avatar.component';
 import { SearchInputComponent } from '../../../shared/components/form/search-input.component';
 import { SelectComponent, SelectOption } from '../../../shared/components/form/select-field.component';

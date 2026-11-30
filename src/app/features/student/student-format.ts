@@ -1,4 +1,4 @@
-import { LucideCheck, LucideClock, LucideFileCheck, LucideIconInput, LucideX } from '@lucide/angular';
+import { LucideCheck, LucideClock, LucideFileCheck, LucideIconInput, LucideX } from '../../shared/icons/lucide-icons';
 import { Tone } from '../../shared/components/badge/badge.component';
 import { AttendanceMethod, AttendanceStatus } from '../../shared/models/attendance.model';
 import { GradeCategory } from '../../shared/models/analytics.model';

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideShieldAlert } from '@lucide/angular';
+import { LucideShieldAlert } from '../../../shared/icons/lucide-icons';
 import { AuthService } from '../../../core/auth/auth.service';
 import { AUTH_PATHS, homePathFor } from '../../../core/auth/role-routing';
 import { SessionStore } from '../../../core/auth/session.store';

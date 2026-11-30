@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, inject, input, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { LucideCircleAlert, LucideIdCard, LucideInfo, LucideKeyRound, LucideLoaderCircle } from '@lucide/angular';
+import { LucideCircleAlert, LucideIdCard, LucideInfo, LucideKeyRound, LucideLoaderCircle } from '../../../shared/icons/lucide-icons';
 import { DEMO_ACCOUNT_HINTS, DemoAccountHint } from '../../../core/auth/auth.api';
 import { AuthService } from '../../../core/auth/auth.service';
 import { institutionalNumberValidator } from '../../../core/auth/auth.validators';

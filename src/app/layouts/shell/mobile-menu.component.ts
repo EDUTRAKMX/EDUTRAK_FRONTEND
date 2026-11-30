@@ -10,11 +10,12 @@ import {
   ElementRef,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { LucideChevronRight, LucideLogOut, LucideX } from '@lucide/angular';
+import { LucideChevronRight, LucideLogOut, LucideX } from '../../shared/icons/lucide-icons';
 import { Profile } from '../../core/auth/profile';
 import { UiRole } from '../../core/auth/role.model';
 import { ROLE_NAVIGATION } from '../../core/navigation/nav.config';
 import { AvatarComponent } from '../../shared/components/avatar/avatar.component';
+import { NAV_ICONS } from '../../core/navigation/nav.icons';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /**
@@ -83,7 +84,7 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
             @if (link.isActive) {
               <span class="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-[2px] bg-primary" aria-hidden="true"></span>
             }
-            <edu-icon [name]="item.icon" [size]="22" [class]="link.isActive ? 'text-success-fg' : 'text-muted'" />
+            <edu-icon [name]="icons[item.icon]" [size]="22" [class]="link.isActive ? 'text-success-fg' : 'text-muted'" />
             <span class="min-w-0 flex-1">{{ item.label }}</span>
             @if (link.isActive) {
               <edu-icon [name]="chevronIcon" [size]="16" />
@@ -107,6 +108,7 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
   `,
 })
 export class MobileMenuComponent {
+  protected readonly icons = NAV_ICONS;
   readonly role = input.required<UiRole>();
   readonly profile = input.required<Profile>();
   readonly photoUrl = input<string | null>(null);

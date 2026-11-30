@@ -1,9 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import {
-  LucideChartColumn, LucideChevronLeft, LucideClock, LucideFileText, LucideSpotlight, LucideTrendingDown, LucideTriangleAlert, LucideUserRoundX,
-} from '@lucide/angular';
+import { LucideChartColumn, LucideChevronLeft, LucideClock, LucideFileText, LucideSpotlight, LucideTrendingDown, LucideTriangleAlert, LucideUserRoundX } from '../../../shared/icons/lucide-icons';
 import { forkJoin } from 'rxjs';
 import { ANALYTICS_REPOSITORY } from '../../../core/data/analytics.repository';
 import { ApiError } from '../../../core/data/api-error';

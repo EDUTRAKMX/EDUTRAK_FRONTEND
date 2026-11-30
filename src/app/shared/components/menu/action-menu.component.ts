@@ -10,7 +10,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { LucideEllipsisVertical, LucideIconInput } from '@lucide/angular';
+import { LucideEllipsisVertical, LucideIconInput } from '../../icons/lucide-icons';
 import { BreakpointService } from '../../services/breakpoint.service';
 import { IconComponent } from '../icon/icon.component';
 

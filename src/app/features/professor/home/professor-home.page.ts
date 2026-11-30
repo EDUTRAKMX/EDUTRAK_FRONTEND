@@ -1,15 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import {
-  LucideBookMarked,
-  LucideChevronRight,
-  LucideFileText,
-  LucideGraduationCap,
-  LucideMoon,
-  LucideSun,
-  LucideUserRoundCheck,
-  LucideUsers,
-} from '@lucide/angular';
+import { LucideBookMarked, LucideChevronRight, LucideFileText, LucideGraduationCap, LucideMoon, LucideSun, LucideUserRoundCheck, LucideUsers } from '../../../shared/icons/lucide-icons';
 import { SessionStore } from '../../../core/auth/session.store';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';

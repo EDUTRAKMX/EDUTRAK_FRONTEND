@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideArrowRight, LucideChevronLeft, LucideChevronRight, LucideInfo, LucidePlus, LucideRefreshCw } from '@lucide/angular';
+import { LucideArrowRight, LucideChevronLeft, LucideChevronRight, LucideInfo, LucidePlus, LucideRefreshCw } from '../../../shared/icons/lucide-icons';
 import { forkJoin } from 'rxjs';
 import { ANALYTICS_REPOSITORY } from '../../../core/data/analytics.repository';
 import { ApiError } from '../../../core/data/api-error';

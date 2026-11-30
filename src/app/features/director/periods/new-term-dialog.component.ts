@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, model, output, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { LucideCalendarPlus, LucideCircleAlert } from '@lucide/angular';
+import { LucideCalendarPlus, LucideCircleAlert } from '../../../shared/icons/lucide-icons';
 import { startWith } from 'rxjs';
 import { ApiError } from '../../../core/data/api-error';
 import { TERM_REPOSITORY } from '../../../core/data/term.repository';

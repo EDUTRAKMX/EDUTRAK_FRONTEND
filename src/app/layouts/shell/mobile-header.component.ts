@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { LucideBell, LucideMenu } from '@lucide/angular';
+import { LucideBell, LucideMenu } from '../../shared/icons/lucide-icons';
 import { AvatarComponent } from '../../shared/components/avatar/avatar.component';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 

@@ -1,5 +1,8 @@
 @import "@fontsource-variable/inter/index.css";
 @import "tailwindcss";
+/* Los guiones de verificación (scripts/) contienen selectores de Playwright que Tailwind interpretaría como clases. */
+@source not "../scripts";
+@source not "../docs";
 
 /*
  * Design tokens de EDUTRAK.

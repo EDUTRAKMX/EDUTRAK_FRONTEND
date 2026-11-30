@@ -3,8 +3,8 @@ import { SectionCardComponent } from '../../shared/components/section-card/secti
 import { EmptyStateComponent } from '../../shared/components/state/empty-state.component';
 
 /**
- * Marcador temporal de pantallas aún no implementadas (se reemplaza en las fases 3 a 6).
- * Existe para que la navegación del sidebar y del menú móvil sea verificable en la Fase 1.
+ * Aviso para los destinos del menú que NO tienen pantalla (Director: Asignaciones de tutores, Analytics, Alertas y Auditoría; ver
+ * docs/FRONTEND_HARDENING_REPORT.md). Es explícito sobre su estado para no presentarse como funcional.
  */
 @Component({
   selector: 'edu-placeholder-page',
@@ -13,8 +13,8 @@ import { EmptyStateComponent } from '../../shared/components/state/empty-state.c
   template: `
     <edu-section-card [title]="title()">
       <edu-empty-state
-        title="Pantalla pendiente de implementar"
-        description="Esta ruta es un marcador temporal de la Fase 1. Su diseño se implementará en una fase posterior."
+        title="Aún no disponible"
+        description="Esta función no forma parte de la versión actual: no tiene diseño en Figma y/o su contrato con el backend está pendiente de definir. No hay datos que mostrar ni acciones disponibles."
       />
     </edu-section-card>
   `,

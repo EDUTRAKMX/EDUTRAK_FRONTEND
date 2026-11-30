@@ -1,12 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import {
-  LucideCalendarCheck,
-  LucideCalendarDays,
-  LucideCalendarX,
-  LucideEye,
-  LucidePencil,
-  LucidePlus,
-} from '@lucide/angular';
+import { LucideCalendarCheck, LucideCalendarDays, LucideCalendarX, LucideEye, LucidePencil, LucidePlus } from '../../../shared/icons/lucide-icons';
 import { ApiError } from '../../../core/data/api-error';
 import { GROUP_REPOSITORY } from '../../../core/data/group.repository';
 import { TERM_REPOSITORY } from '../../../core/data/term.repository';

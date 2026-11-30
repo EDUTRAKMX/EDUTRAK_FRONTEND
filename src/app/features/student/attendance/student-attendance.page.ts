@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { forkJoin } from 'rxjs';
-import { LucideClock, LucideQrCode, LucideUserRoundCheck, LucideUserRoundX } from '@lucide/angular';
+import { LucideClock, LucideQrCode, LucideUserRoundCheck, LucideUserRoundX } from '../../../shared/icons/lucide-icons';
 import { BadgeComponent } from '../../../shared/components/badge/badge.component';
 import { DialogComponent } from '../../../shared/components/dialog/dialog.component';
 import { SearchInputComponent } from '../../../shared/components/form/search-input.component';

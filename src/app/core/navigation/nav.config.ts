@@ -1,31 +1,16 @@
-import {
-  LucideBellRing,
-  LucideBookOpen,
-  LucideCalendarClock,
-  LucideCalendarDays,
-  LucideCalendarRange,
-  LucideCalendars,
-  LucideChartColumn,
-  LucideChartNoAxesCombined,
-  LucideClipboardCheck,
-  LucideClipboardList,
-  LucideFileText,
-  LucideGraduationCap,
-  LucideHouse,
-  LucideIconInput,
-  LucideSpotlight,
-  LucideTriangleAlert,
-  LucideUserRoundCheck,
-  LucideUserRoundGroup,
-  LucideUsers,
-} from '@lucide/angular';
 import { UiRole } from '../auth/role.model';
+
+/** Iconos Lucide de la navegación (ver `nav.icons.ts`). */
+export type NavIconKey = 'BellRing' | 'BookOpen' | 'CalendarClock' | 'CalendarDays' | 'CalendarRange' | 'Calendars' | 'ChartColumn' | 'ChartNoAxesCombined' | 'ClipboardCheck' | 'ClipboardList' | 'FileText' | 'GraduationCap' | 'House' | 'Spotlight' | 'TriangleAlert' | 'UserRoundCheck' | 'UserRoundGroup' | 'Users';
 
 export interface NavEntry {
   /** Segmento relativo a `basePath` (p. ej. `horario`). */
   readonly path: string;
   readonly label: string;
-  readonly icon: LucideIconInput;
+  /** Clave del icono (se resuelve en `nav.icons.ts`, que solo carga el shell: así los iconos no entran en el bundle inicial). */
+  readonly icon: NavIconKey;
+  /** Destino del menú SIN pantalla (no hay diseño en Figma ni contrato completo): se señala como «Pronto» y su ruta muestra un aviso honesto. */
+  readonly pending?: boolean;
 }
 
 export interface NavGroup {
@@ -53,7 +38,7 @@ export interface RoleNavigation {
  * Iconos del sidebar de escritorio del Tutor verificados en Figma vía Chrome (nodo 161:2154):
  * user-round-group, spotlight, triangle-alert, chart-column.
  */
-const home = (label = 'Inicio'): NavEntry => ({ path: 'inicio', label, icon: LucideHouse });
+const home = (label = 'Inicio'): NavEntry => ({ path: 'inicio', label, icon: 'House' });
 
 export const ROLE_NAVIGATION: Readonly<Record<UiRole, RoleNavigation>> = {
   alumno: {
@@ -64,20 +49,20 @@ export const ROLE_NAVIGATION: Readonly<Record<UiRole, RoleNavigation>> = {
     desktop: [
       { title: 'General', items: [
         home(),
-        { path: 'horario', label: 'Horario', icon: LucideCalendarClock },
-        { path: 'calificaciones', label: 'Calificaciones', icon: LucideClipboardList },
-        { path: 'asistencia', label: 'Asistencia', icon: LucideUserRoundCheck },
+        { path: 'horario', label: 'Horario', icon: 'CalendarClock' },
+        { path: 'calificaciones', label: 'Calificaciones', icon: 'ClipboardList' },
+        { path: 'asistencia', label: 'Asistencia', icon: 'UserRoundCheck' },
       ] },
       { title: 'Seguimiento', items: [
-        { path: 'justificantes', label: 'Justificantes', icon: LucideFileText },
+        { path: 'justificantes', label: 'Justificantes', icon: 'FileText' },
       ] },
     ],
     mobile: [
       home(),
-      { path: 'horario', label: 'Horario', icon: LucideCalendarDays },
-      { path: 'calificaciones', label: 'Mis calificaciones', icon: LucideGraduationCap },
-      { path: 'justificantes', label: 'Mis justificaciones', icon: LucideFileText },
-      { path: 'asistencia', label: 'Mi asistencia', icon: LucideUserRoundCheck },
+      { path: 'horario', label: 'Horario', icon: 'CalendarDays' },
+      { path: 'calificaciones', label: 'Mis calificaciones', icon: 'GraduationCap' },
+      { path: 'justificantes', label: 'Mis justificaciones', icon: 'FileText' },
+      { path: 'asistencia', label: 'Mi asistencia', icon: 'UserRoundCheck' },
     ],
   },
   profesor: {
@@ -88,22 +73,22 @@ export const ROLE_NAVIGATION: Readonly<Record<UiRole, RoleNavigation>> = {
     desktop: [
       { title: 'General', items: [home()] },
       { title: 'Docencia', items: [
-        { path: 'grupos', label: 'Mis grupos', icon: LucideUserRoundGroup },
-        { path: 'asistencia', label: 'Asistencia', icon: LucideUserRoundCheck },
-        { path: 'horario', label: 'Horario', icon: LucideCalendarClock },
-        { path: 'calificaciones', label: 'Calificaciones', icon: LucideClipboardList },
+        { path: 'grupos', label: 'Mis grupos', icon: 'UserRoundGroup' },
+        { path: 'asistencia', label: 'Asistencia', icon: 'UserRoundCheck' },
+        { path: 'horario', label: 'Horario', icon: 'CalendarClock' },
+        { path: 'calificaciones', label: 'Calificaciones', icon: 'ClipboardList' },
       ] },
       { title: 'Seguimiento', items: [
-        { path: 'justificantes', label: 'Justificantes', icon: LucideFileText },
+        { path: 'justificantes', label: 'Justificantes', icon: 'FileText' },
       ] },
     ],
     mobile: [
       home(),
-      { path: 'grupos', label: 'Mis grupos y materias', icon: LucideBookOpen },
-      { path: 'horario', label: 'Horario', icon: LucideCalendarDays },
-      { path: 'calificaciones', label: 'Calificaciones', icon: LucideGraduationCap },
-      { path: 'asistencia', label: 'Asistencia', icon: LucideUserRoundCheck },
-      { path: 'justificantes', label: 'Solicitud de justificantes', icon: LucideFileText },
+      { path: 'grupos', label: 'Mis grupos y materias', icon: 'BookOpen' },
+      { path: 'horario', label: 'Horario', icon: 'CalendarDays' },
+      { path: 'calificaciones', label: 'Calificaciones', icon: 'GraduationCap' },
+      { path: 'asistencia', label: 'Asistencia', icon: 'UserRoundCheck' },
+      { path: 'justificantes', label: 'Solicitud de justificantes', icon: 'FileText' },
     ],
   },
   tutor: {
@@ -114,22 +99,22 @@ export const ROLE_NAVIGATION: Readonly<Record<UiRole, RoleNavigation>> = {
     desktop: [
       { title: 'General', items: [
         home(),
-        { path: 'alumnos', label: 'Mis alumnos', icon: LucideUserRoundGroup },
+        { path: 'alumnos', label: 'Mis alumnos', icon: 'UserRoundGroup' },
       ] },
       { title: 'Seguimiento', items: [
-        { path: 'justificantes', label: 'Justificantes', icon: LucideFileText },
-        { path: 'seguimientos', label: 'Seguimientos', icon: LucideSpotlight },
-        { path: 'alertas', label: 'Alertas', icon: LucideTriangleAlert },
-        { path: 'estadisticas', label: 'Estadísticas', icon: LucideChartColumn },
+        { path: 'justificantes', label: 'Justificantes', icon: 'FileText' },
+        { path: 'seguimientos', label: 'Seguimientos', icon: 'Spotlight' },
+        { path: 'alertas', label: 'Alertas', icon: 'TriangleAlert' },
+        { path: 'estadisticas', label: 'Estadísticas', icon: 'ChartColumn' },
       ] },
     ],
     mobile: [
       home(),
-      { path: 'alumnos', label: 'Mis alumnos', icon: LucideUsers },
-      { path: 'seguimientos', label: 'Seguimientos', icon: LucideClipboardList },
-      { path: 'alertas', label: 'Alertas', icon: LucideTriangleAlert },
-      { path: 'estadisticas', label: 'Estadísticas', icon: LucideChartColumn },
-      { path: 'justificantes', label: 'Solicitud de justificantes', icon: LucideFileText },
+      { path: 'alumnos', label: 'Mis alumnos', icon: 'Users' },
+      { path: 'seguimientos', label: 'Seguimientos', icon: 'ClipboardList' },
+      { path: 'alertas', label: 'Alertas', icon: 'TriangleAlert' },
+      { path: 'estadisticas', label: 'Estadísticas', icon: 'ChartColumn' },
+      { path: 'justificantes', label: 'Solicitud de justificantes', icon: 'FileText' },
     ],
   },
   director: {
@@ -140,24 +125,24 @@ export const ROLE_NAVIGATION: Readonly<Record<UiRole, RoleNavigation>> = {
     desktop: [
       { title: 'General', items: [home()] },
       { title: 'Gestión académica', items: [
-        { path: 'periodos', label: 'Periodos académicos', icon: LucideCalendars },
-        { path: 'grupos', label: 'Grupos', icon: LucideUserRoundGroup },
-        { path: 'asignaciones-tutores', label: 'Asignaciones de tutores', icon: LucideClipboardList },
-        { path: 'horarios', label: 'Horarios', icon: LucideCalendarClock },
+        { path: 'periodos', label: 'Periodos académicos', icon: 'Calendars' },
+        { path: 'grupos', label: 'Grupos', icon: 'UserRoundGroup' },
+        { path: 'asignaciones-tutores', label: 'Asignaciones de tutores', icon: 'ClipboardList', pending: true },
+        { path: 'horarios', label: 'Horarios', icon: 'CalendarClock' },
       ] },
       { title: 'Seguimiento', items: [
-        { path: 'analytics', label: 'Analytics', icon: LucideChartNoAxesCombined },
-        { path: 'alertas', label: 'Alertas', icon: LucideBellRing },
+        { path: 'analytics', label: 'Analytics', icon: 'ChartNoAxesCombined', pending: true },
+        { path: 'alertas', label: 'Alertas', icon: 'BellRing', pending: true },
       ] },
       { title: 'Administración', items: [
-        { path: 'auditoria', label: 'Auditoría', icon: LucideClipboardCheck },
+        { path: 'auditoria', label: 'Auditoría', icon: 'ClipboardCheck', pending: true },
       ] },
     ],
     mobile: [
       home(),
-      { path: 'periodos', label: 'Periodos académicos', icon: LucideCalendarRange },
-      { path: 'grupos', label: 'Grupos', icon: LucideUsers },
-      { path: 'horarios', label: 'Horarios', icon: LucideCalendarDays },
+      { path: 'periodos', label: 'Periodos académicos', icon: 'CalendarRange' },
+      { path: 'grupos', label: 'Grupos', icon: 'Users' },
+      { path: 'horarios', label: 'Horarios', icon: 'CalendarDays' },
     ],
   },
 };

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { LucideDynamicIcon, LucideIconInput } from '@lucide/angular';
+import { LucideDynamicIcon } from '@lucide/angular';
+import { LucideIconInput } from '../../icons/lucide-icons';
 
 /**
  * Icono Lucide (los de Figma son `lucide/*`). Hereda el color del texto (`currentColor`).

@@ -1,10 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import {
-  LucideClipboardList,
-  LucideFileText,
-  LucideTriangleAlert,
-  LucideUserRoundCheck,
-} from '@lucide/angular';
+import { LucideClipboardList, LucideFileText, LucideTriangleAlert, LucideUserRoundCheck } from '../../shared/icons/lucide-icons';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /**

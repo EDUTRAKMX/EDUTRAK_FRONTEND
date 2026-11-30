@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output, signal } from '@angular/core';
-import { LucideBell, LucideChevronDown, LucideChevronsLeft, LucideChevronsRight, LucideLogOut } from '@lucide/angular';
+import { LucideBell, LucideChevronDown, LucideChevronsLeft, LucideChevronsRight, LucideLogOut } from '../../shared/icons/lucide-icons';
 import { Profile } from '../../core/auth/profile';
 import { AvatarComponent } from '../../shared/components/avatar/avatar.component';
 import { IconComponent } from '../../shared/components/icon/icon.component';
