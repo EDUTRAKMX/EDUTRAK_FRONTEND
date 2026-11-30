@@ -77,7 +77,7 @@ al resolver `TERM_REPOSITORY` (mensaje explícito).
 | **4** | **Profesor: Inicio, Mis grupos, Horario, Asistencia (QR real rotativo, manual, NFC solo demostración, cierre), Calificaciones, Justificantes** | ☑ ver progreso |
 | **5** | **Tutor: Inicio, Mis alumnos (+ detalle), Seguimientos (append-only), Justificantes (etapa del Tutor), Alertas (+ detalle explicable y recálculo), Estadísticas** | ☑ ver progreso |
 | **6** | **Alumno: Inicio, Horario, Calificaciones, Asistencia (+ check-in QR demo), Justificantes (+ solicitud con evidencia demo, consulta)** | ☑ ver progreso |
-| 7 | Revisión: rutas, interacciones, comparación Figma, Desktop/Mobile, consola, build, documentación | ☐ |
+| **7** | **Hardening: auditoría, seguridad de entornos, rendimiento (−36 % del bundle inicial), contratos con el backend y plan HTTP** | ☑ ver progreso |
 
 Cada fase consulta Figma solo para sus frames y registra Node IDs. **Desde la Fase 1 el MCP oficial de Figma no se usa** (límite de consultas): las referencias se obtienen con claude-in-chrome (URL con `node-id`, capas, panel Diseño, capturas) y se guardan en `.design-reference/`.
 

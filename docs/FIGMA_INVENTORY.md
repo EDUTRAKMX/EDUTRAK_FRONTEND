@@ -168,3 +168,91 @@ Capturas locales en `.design-reference/phase2/` (ignorada por Git).
 | Cerrar sesión (móvil) | `layouts/shell/mobile-menu.component.ts` | Ítems de 56 px y tokens del menú 225:5196 | Pie del panel con una acción |
 
 Decisiones sujetas a revisión por diseño: panel de marca del login, textos de apoyo, botón secundario y ubicación de "Cerrar sesión".
+
+## Matriz de cobertura de las 79 referencias (Fase 7)
+
+> Método de comparación común: **inspección visual** de la captura de Figma (obtenida con claude-in-chrome en las fases 3–6) frente a una captura de la aplicación en el mismo ancho (1440 px Desktop; 440 px Director/Profesor y 390 px Tutor/Alumno Mobile). **No se realizó comparación píxel a píxel.** En la Fase 7 NO se pudo consultar Figma de nuevo (la extensión de Chrome no estaba conectada): no hay mediciones nuevas; se reutilizó la evidencia archivada. Estado: ☑ implementado y comparado visualmente; ◐ implementado con adaptación documentada o sin inspección directa del frame. Evidencia: archivos en `.design-reference/` (ignorada por Git); «—» = sin archivo con ese Node ID (la referencia se inspeccionó en sesión o es una captura vecina).
+
+| Rol | Pantalla | D/M | Node ID | Implementación | Evidencia archivada | Discrepancias / notas | Estado |
+|---|---|---|---|---|---|---|---|
+| Director | Inicio | Desktop | `66:3` | /director/inicio | phase3\d-inicio-66-3-chrome.jpg, phase3\d-inicio-66-3.png | — | ☑ |
+| Director | Periodos académicos | Desktop | `69:960` | /director/periodos | phase3\d-periodos-69-960.jpg | — | ☑ |
+| Director | Grupos | Desktop | `72:3849` | /director/grupos | phase3\d-grupos-72-3849.jpg | — | ☑ |
+| Director | Horarios | Desktop | `83:6248` | /director/horarios | phase3\d-horarios-83-6248.jpg | — | ☑ |
+| Director | Horario del grupo | Desktop | `83:6588` | /director/horarios/:groupId | phase3\d-horario-grupo-83-6588.jpg | — | ☑ |
+| Director | Información del grupo · Resumen | Desktop | `78:4528` | /director/grupos/:groupId | phase3\d-grupo-resumen-78-4528.jpg | — | ☑ |
+| Director | Información del grupo · Alumnos | Desktop | `83:5496` | /director/grupos/:groupId/alumnos | phase3\d-grupo-alumnos-83-5496.jpg | — | ☑ |
+| Director | Modal nuevo periodo | Desktop | `72:886` | diálogo | phase3\d-modal-periodo-72-886.jpg | — | ☑ |
+| Director | Modal nuevo grupo | Desktop | `83:5148` | diálogo | phase3\d-modal-grupo-83-5148.jpg | — | ☑ |
+| Director | Modal asignar tutor | Desktop | `83:5427` | diálogo | phase3\d-modal-tutor-83-5427.jpg | — | ☑ |
+| Director | Dropdown de acciones | Desktop | `72:3765` | menú | phase3\d-dropdown-72-3765.jpg | «Editar» deshabilitada (backend) | ☑ |
+| Director | Inicio | Mobile | `183:7804` | /director/inicio | phase3\m-inicio-183-7804.jpg | — | ☑ |
+| Director | Periodos académicos | Mobile | `183:6517` | /director/periodos | phase3\m-periodos-183-6517.jpg | — | ☑ |
+| Director | Grupos | Mobile | `183:6738` | /director/grupos | phase3\m-grupos-183-6738.jpg | — | ☑ |
+| Director | Horarios | Mobile | `183:6975` | /director/horarios | — | Filtros Carrera/Turno sin soporte | ☑ |
+| Director | Horario del grupo | Mobile | `183:7136` | /director/horarios/:groupId | phase3\m-horario-grupo-183-7136.jpg | — | ☑ |
+| Director | Información del grupo · Resumen | Mobile | `183:7164` | /director/grupos/:groupId | phase3\m-grupo-resumen-183-7164.jpg | — | ☑ |
+| Director | Información del grupo · Alumnos | Mobile | `183:7336` | /director/grupos/:groupId/alumnos | phase3\m-grupo-alumnos-183-7336.jpg | — | ☑ |
+| Director | Sheet nuevo periodo | Mobile | `183:11926` | bottom sheet | phase3\m-sheet-periodo-183-11926.jpg | INICIO→FIN | ☑ |
+| Director | Sheet nuevo grupo | Mobile | `183:12006` | bottom sheet | phase3\m-sheet-grupo-183-12006.jpg | campos de otro flujo ignorados | ◐ |
+| Director | Sheet asignar tutor | Mobile | `183:12054` | bottom sheet | phase3\m-sheet-tutor-183-12054.jpg | — | ☑ |
+| Director | Sheet acciones | Mobile | `183:12084` | bottom sheet | phase3\m-dropdown-183-12084.jpg | — | ☑ |
+| Director | Ventana nuevo horario | Mobile | `304:508` | diálogo | phase3\m-nuevo-horario-304-508.jpg | adaptada al contrato | ◐ |
+| Director | Modal Añadir Clase | Mobile | `325:239` | diálogo | phase3\m-anadir-clase-325-239.jpg | se añade el campo Día | ☑ |
+| Director | Menú móvil | Mobile | `225:4956` | shell | — | — | ☑ |
+| Profesor | Inicio | Desktop | `127:829` | /profesor/inicio | phase4\d-inicio-127-829.png | — | ☑ |
+| Profesor | Mis grupos | Desktop | `122:3` | /profesor/grupos | phase4\d-grupos-122-3.jpg | — | ☑ |
+| Profesor | Asistencia | Desktop | `131:3286` | /profesor/asistencia | phase4\d-asistencia-131-3286.jpg | — | ☑ |
+| Profesor | Asistencia activa | Desktop | `127:1723` | /profesor/asistencia/:sessionId | phase4\d-asistencia-activa-127-1723.jpg | — | ☑ |
+| Profesor | Calificaciones | Desktop | `128:2163` | /profesor/calificaciones | phase4\d-calificaciones-128-2163.jpg | — | ☑ |
+| Profesor | Calificaciones de grupo | Desktop | `131:4330` | /profesor/calificaciones/:assignmentId | phase4\d-calificaciones-grupo-131-4330.jpg | escala 0–10 en Figma | ☑ |
+| Profesor | Horario | Desktop | `131:4809` | /profesor/horario | phase4\d-horario-131-4809.jpg | — | ☑ |
+| Profesor | Justificantes | Desktop | `131:3877` | /profesor/justificantes | phase4\d-justificantes-131-3877.jpg | — | ☑ |
+| Profesor | Inicio | Mobile | `176:2` | /profesor/inicio | phase4\m-grupos-176-258.jpg, phase4\m-inicio-176-2.png | — | ☑ |
+| Profesor | Grupos | Mobile | `176:258` | /profesor/grupos | phase4\m-grupos-176-258.jpg | — | ☑ |
+| Profesor | Horario | Mobile | `176:583` | /profesor/horario | phase4\m-horario-176-583.jpg | — | ☑ |
+| Profesor | Calificaciones | Mobile | `176:687` | /profesor/calificaciones | — | — | ☑ |
+| Profesor | Calificaciones de grupo | Mobile | `176:904` | /profesor/calificaciones/:assignmentId | — | — | ☑ |
+| Profesor | Solicitud de justificantes | Mobile | `41:11418` | /profesor/justificantes | phase4\m-justificantes-41-11418.jpg | — | ☑ |
+| Profesor | Asistencia | Mobile | `22:3` | /profesor/asistencia | phase4\d-grupos-122-3.jpg, phase4\m-asistencia-22-3.jpg | — | ☑ |
+| Profesor | Asistencia · QR | Mobile | `27:9838` | pestaña QR | — | — | ☑ |
+| Profesor | Asistencia · MANUAL | Mobile | `27:10017` | pestaña Manual | — | — | ☑ |
+| Profesor | Asistencia · NFC | Mobile | `27:7495` | pestaña NFC (demo) | — | NFC sin contrato | ◐ |
+| Profesor | Status Sheet | Mobile | `41:11360` | bottom sheet «Razón de la solicitud» | — | — | ☑ |
+| Profesor | Container | Mobile | `41:11358` | contenedor del sheet | — | — | ☑ |
+| Profesor | Menú móvil | Mobile | `225:4739` | shell | phase4\m-menu-225-4739.png | — | ☑ |
+| Tutor | Inicio | Desktop | `161:2153` | /tutor/inicio | phase5\d-inicio-161-2153.jpg | — | ☑ |
+| Tutor | Mis alumnos | Desktop | `183:12840` | /tutor/alumnos | phase5\d-alumnos-183-12840.jpg | — | ☑ |
+| Tutor | Detalle del alumno | Desktop | `183:13221` | /tutor/alumnos/:studentId | phase5\d-alumno-detalle-183-13221.jpg | solo Resumen tiene frame | ☑ |
+| Tutor | Justificantes | Desktop | `183:13667` | /tutor/justificantes | phase5\d-justificantes-183-13667.jpg | — | ☑ |
+| Tutor | Seguimientos | Desktop | `183:14062` | /tutor/seguimientos | phase5\d-seguimientos-183-14062.jpg | 4 campos vs `note` | ☑ |
+| Tutor | Alertas | Desktop | `186:14270` | /tutor/alertas | phase5\d-alertas-186-14270.jpg | severidad simulada | ☑ |
+| Tutor | Detalle de alerta | Desktop | `187:19220` | /tutor/alertas/:alertId | phase5\d-alerta-detalle-187-19220.jpg | «Marcar como resuelta» sin endpoint | ☑ |
+| Tutor | Estadísticas | Desktop | `186:14358` | /tutor/estadisticas | phase5\d-estadisticas-186-14358.jpg | series simuladas | ☑ |
+| Tutor | Inicio | Mobile | `201:2709` | /tutor/inicio | phase5\m-inicio-201-2709.jpg | — | ☑ |
+| Tutor | Mis alumnos | Mobile | `201:2825` | /tutor/alumnos | phase5\m-alumnos-201-2825.jpg | — | ☑ |
+| Tutor | Detalle del alumno | Mobile | `201:3565` | /tutor/alumnos/:studentId | phase5\m-alumno-detalle-201-3565.jpg | — | ☑ |
+| Tutor | Seguimientos | Mobile | `201:3161` | /tutor/seguimientos | phase5\m-seguimientos-201-3161.jpg | botón «Ver horario» en Figma | ☑ |
+| Tutor | Alertas | Mobile | `201:3256` | /tutor/alertas | phase5\m-alertas-201-3256.jpg | frame termina en tarjeta de grupo | ☑ |
+| Tutor | Detalle de alerta | Mobile | `201:3411` | /tutor/alertas/:alertId | — | NO inspeccionado directamente | ◐ |
+| Tutor | Estadísticas | Mobile | `201:3503` | /tutor/estadisticas | phase5\m-estadisticas-201-3503.jpg | tarjetas plegadas en Figma | ☑ |
+| Tutor | Justificantes | Mobile | `201:3761` | /tutor/justificantes | — | NO inspeccionado directamente | ◐ |
+| Tutor | Status Sheet | Mobile | `201:3952` | bottom sheet | phase5\m-status-sheet-201-3952.jpg | — | ☑ |
+| Tutor | Menú móvil | Mobile | `225:5381` | shell | — | referencia de la Fase 1 | ☑ |
+| Alumno | Inicio | Desktop | `134:5465` | /alumno/inicio | phase6\d-inicio-134-5465.jpg | — | ☑ |
+| Alumno | Asistencia | Desktop | `151:2` | /alumno/asistencia | phase6\d-asistencia-151-2.jpg | — | ☑ |
+| Alumno | Calificaciones | Desktop | `133:5148` | /alumno/calificaciones | phase6\d-calificaciones-133-5148.jpg | escala 0–10 en Figma | ☑ |
+| Alumno | Justificantes | Desktop | `159:1871` | /alumno/justificantes | phase6\d-justificantes-159-1871.jpg | — | ☑ |
+| Alumno | Horario | Desktop | `159:1648` | /alumno/horario | phase6\d-horario-159-1648.jpg | — | ☑ |
+| Alumno | Modal solicitar justificante | Desktop | `156:59` | diálogo | phase6\d-modal-solicitar-156-59.jpg | WebP no admitido por el backend | ☑ |
+| Alumno | Modal consultar justificante | Desktop | `158:1381` | diálogo | phase6\d-modal-consultar-158-1381.jpg | — | ☑ |
+| Alumno | Inicio | Mobile | `183:11040` | /alumno/inicio | phase6\m-inicio-183-11040.jpg | — | ☑ |
+| Alumno | Horario | Mobile | `183:11189` | /alumno/horario | phase6\m-horario-183-11189.jpg | — | ☑ |
+| Alumno | Calificaciones | Mobile | `183:11207` | /alumno/calificaciones | phase6\m-calificaciones-183-11207.jpg | — | ☑ |
+| Alumno | Justificantes | Mobile | `183:11391` | /alumno/justificantes | phase6\m-justificantes-183-11391.jpg | — | ☑ |
+| Alumno | Asistencia | Mobile | `183:11535` | /alumno/asistencia | phase6\m-asistencia-183-11535.jpg | — | ☑ |
+| Alumno | Sheet solicitar justificante | Mobile | `183:11724` | bottom sheet | phase6\m-sheet-solicitar-183-11724.jpg | — | ☑ |
+| Alumno | Sheet consultar justificante | Mobile | `183:11770` | bottom sheet | phase6\m-sheet-consultar-183-11770.jpg | — | ☑ |
+| Alumno | Menú móvil | Mobile | `225:5196` | shell | — | referencia de la Fase 1 | ☑ |
+
+Totales: Director Desktop 11; Director Mobile 14; Profesor Desktop 8; Profesor Mobile 13; Tutor Desktop 8; Tutor Mobile 10; Alumno Desktop 7; Alumno Mobile 8 = 79.
