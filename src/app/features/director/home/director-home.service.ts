@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
-import { ANALYTICS_REPOSITORY } from '../../../core/data/analytics.repository';
+import { ANALYTICS_REPOSITORY, listAllAlerts } from '../../../core/data/analytics.repository';
 import { DIRECTORY_REPOSITORY } from '../../../core/data/directory.repository';
 import { GROUP_REPOSITORY } from '../../../core/data/group.repository';
 import { TERM_REPOSITORY } from '../../../core/data/term.repository';
@@ -24,13 +24,13 @@ export class DirectorHomeService {
         return forkJoin({
           groups: this.groups.list(),
           overview: this.analytics.overview({ academic_term_id: term.id }),
-          // El backend pagina las alertas (máx. 200 por página): ver discrepancias en la documentación.
-          alerts: this.analytics.alerts({ academic_term_id: term.id, limit: 200 }),
+          // El backend pagina las alertas (máx. 200 por página): se leen todas las páginas para no truncar los conteos.
+          alerts: listAllAlerts(this.analytics, { academic_term_id: term.id }),
           tutors: this.directory.tutors(),
           indicators: this.analytics.uncontractedIndicators(term.id),
         }).pipe(
           map(({ groups, overview, alerts, tutors, indicators }) =>
-            buildDashboard({ term, terms, groups, overview, alerts: alerts.data, tutors, indicators }),
+            buildDashboard({ term, terms, groups, overview, alerts, tutors, indicators }),
           ),
         );
       }),
