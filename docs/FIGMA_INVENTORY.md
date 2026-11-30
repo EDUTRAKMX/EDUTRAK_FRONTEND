@@ -78,16 +78,18 @@ píldora de periodo `rgba(32,138,99,.12)` / `#208a63`. Tipografía: **Inter** (3
 
 | Pantalla | Desktop | Mobile | Ruta propuesta | Interacciones | Estado |
 |---|---|---|---|---|---|
-| Inicio | `127:829` | `176:2` | `/profesor/inicio` | clases de hoy, pendientes | ◐ (demo temporal) |
-| Mis grupos y materias | `122:3` | `176:258` | `/profesor/grupos` | lista/filtro | ☐ |
-| Asistencia | `131:3286` | `22:3` | `/profesor/asistencia` | iniciar sesión de asistencia | ☐ |
-| Asistencia activa | `127:1723` | QR `27:9838` · MANUAL `27:10017` · NFC `27:7495` | `/profesor/asistencia/activa` | QR rotativo (simulado), manual, **NFC simulado**, cerrar | ☐ |
-| Calificaciones | `128:2163` | `176:687` | `/profesor/calificaciones` | por grupo | ☐ |
-| Calificaciones · grupo específico | `131:4330` | `176:904` | `/profesor/calificaciones/:grupo` | captura/edición por unidad | ☐ |
-| Horario | `131:4809` | `176:583` | `/profesor/horario` | consulta | ☐ |
-| Justificantes | `131:3877` | `41:11418` (Solicitud de justificantes) | `/profesor/justificantes` | aprobar/rechazar | ☐ |
-| Status Sheet / Container | — | `41:11360` / `41:11358` | componentes móviles | hoja de estado | ☐ |
+| Inicio | `127:829` | `176:2` | `/profesor/inicio` | clases de hoy, pendientes | ☑ |
+| Mis grupos y materias | `122:3` | `176:258` | `/profesor/grupos` | lista/filtro | ☑ |
+| Asistencia | `131:3286` | `22:3` | `/profesor/asistencia` | iniciar sesión de asistencia | ☑ |
+| Asistencia activa | `127:1723` | QR `27:9838` · MANUAL `27:10017` · NFC `27:7495` | `/profesor/asistencia/:sessionId` | QR rotativo (simulado), manual, **NFC simulado**, cerrar | ☑ |
+| Calificaciones | `128:2163` | `176:687` | `/profesor/calificaciones` | por grupo | ☑ |
+| Calificaciones · grupo específico | `131:4330` | `176:904` | `/profesor/calificaciones/:assignmentId` | captura/edición por unidad | ☑ |
+| Horario | `131:4809` | `176:583` | `/profesor/horario` | consulta | ☑ |
+| Justificantes | `131:3877` | `41:11418` (Solicitud de justificantes) | `/profesor/justificantes` | aprobar/rechazar | ☑ |
+| Status Sheet / Container | — | `41:11360` / `41:11358` | bottom sheet «Razón de la solicitud» dentro de `/profesor/justificantes` (Container = su contenedor, no una ruta) | hoja de estado | ☑ |
 | Menú móvil | — | `225:4739` | shell | navegación | ☑ |
+
+> Fase 4: los 21 frames del Profesor se implementaron y compararon (capturas de Figma en `.design-reference/phase4/`, fuera de Git). Notas: Figma usa escala 0–10 en Calificaciones (el backend 0–100); «Promedio/Estado» son indicadores simulados; el modal «Iniciar asistencia» no tiene frame (se construyó con el diálogo común); la pestaña «Con el tutor» de Justificantes no está en Figma.
 
 ## Director (Director & Academic) · Fase 3 ☑
 

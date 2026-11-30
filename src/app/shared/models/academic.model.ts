@@ -128,3 +128,13 @@ export interface CreateAssignmentRequest {
   readonly subject_id: string;
   readonly teacher_id: string;
 }
+
+/** Schema `SubjectEnrollment` (alumno inscrito a una materia de un grupo). `student` es el dato unido que la interfaz necesita. */
+export interface SubjectEnrollment {
+  readonly id: string;
+  readonly student_id: string;
+  readonly teaching_assignment_id: string;
+  readonly attempt_number: number;
+  readonly status: EnrollmentStatus;
+  readonly student: Person;
+}

@@ -14,7 +14,8 @@ import {
 } from '../../shared/models/analytics.model';
 import { attendancePct } from '../../shared/utils/attendance';
 import { attendanceDeltaPp, attendanceSummary, averageScores, gradesSummary } from './analytics-calc';
-import { SubjectEnrollmentFact } from './fixtures/academic.seed';
+import { SubjectEnrollmentFact } from './facts';
+import { MockActor } from './mock-actor';
 import { MockDatabase } from './mock-database';
 import { mockCall } from './simulate-latency';
 
@@ -27,9 +28,18 @@ const UNRESOLVED = new Set(['OPEN', 'ACKNOWLEDGED']);
 @Injectable()
 export class MockAnalyticsRepository implements AnalyticsRepository {
   private readonly db = inject(MockDatabase);
+  private readonly actor = inject(MockActor);
+
+  /** Analytics es solo de DIRECTOR y TUTOR del grupo: un docente recibe 403. */
+  private call<T>(fn: () => T): Observable<T> {
+    return mockCall(() => {
+      if (this.actor.isTeacherOnly) this.actor.forbidden();
+      return fn();
+    });
+  }
 
   overview(filter?: { readonly academic_term_id?: string }): Observable<readonly GroupOverview[]> {
-    return mockCall(() =>
+    return this.call(() =>
       this.db.groups
         .filter((g) => !filter?.academic_term_id || g.academic_term_id === filter.academic_term_id)
         .map((g) => this.overviewOf(g)),
@@ -37,7 +47,7 @@ export class MockAnalyticsRepository implements AnalyticsRepository {
   }
 
   group(groupId: string): Observable<GroupAnalytics> {
-    return mockCall(() => {
+    return this.call(() => {
       const group = this.db.groups.find((g) => g.id === groupId);
       if (!group) throw new ApiError(404, 'group_not_found', 'group not found');
       const facts = this.factsOf(groupId);
@@ -78,7 +88,7 @@ export class MockAnalyticsRepository implements AnalyticsRepository {
   }
 
   alerts(filter?: AlertFilter): Observable<Paginated<Alert>> {
-    return mockCall(() => {
+    return this.call(() => {
       const status = filter?.status ?? '';
       const matching = this.db.alerts.filter(
         (a) =>
@@ -94,11 +104,11 @@ export class MockAnalyticsRepository implements AnalyticsRepository {
   }
 
   uncontractedIndicators(termId: string, groupId?: string): Observable<UncontractedIndicators> {
-    return mockCall(() => {
+    return this.call(() => {
       const ids = new Set(
         this.db.groups.filter((g) => g.academic_term_id === termId && (!groupId || g.id === groupId)).map((g) => g.id),
       );
-      const facts = this.db.facts.filter((f) => ids.has(f.group_id));
+      const facts = this.db.facts().filter((f) => ids.has(f.group_id));
       const { average, delta } = averageScores(facts);
       return { average_score: average, average_delta: delta, attendance_delta_pp: attendanceDeltaPp(facts) };
     });
@@ -108,7 +118,17 @@ export class MockAnalyticsRepository implements AnalyticsRepository {
     const withdrawn = new Set(
       this.db.enrollments.filter((e) => e.group_id === groupId && e.status === 'WITHDRAWN').map((e) => e.student_id),
     );
-    return this.db.facts.filter((f) => f.group_id === groupId && !withdrawn.has(f.student_id));
+    return this.db.facts().filter((f) => f.group_id === groupId && !withdrawn.has(f.student_id));
+  }
+
+  private justificationCounts(groupId: string): GroupOverview['justifications'] {
+    const ids = new Set(this.db.assignments.filter((a) => a.group_id === groupId).map((a) => a.id));
+    const mine = this.db.justifications.filter((j) => ids.has(j.teaching_assignment_id));
+    return {
+      requests_total: mine.length,
+      pending_tutor: mine.filter((j) => j.status === 'PENDING_TUTOR').length,
+      pending_teacher: mine.filter((j) => j.status === 'PENDING_TEACHER').length,
+    };
   }
 
   private overviewOf(group: Group): GroupOverview {
@@ -123,7 +143,7 @@ export class MockAnalyticsRepository implements AnalyticsRepository {
       active_students: active,
       grades: gradesSummary(facts),
       attendance: { ...att, attendance_pct: attendancePct(att.present, att.late, att.absent) },
-      justifications: { requests_total: 0, pending_tutor: 0, pending_teacher: 0 },
+      justifications: this.justificationCounts(group.id),
       tutoring: { students_with_followup: 0, students_without_followup: active },
       open_alerts: this.db.alerts.filter((a) => a.group.id === group.id && UNRESOLVED.has(a.status)).length,
     };

@@ -1,9 +1,12 @@
 import { EnvironmentProviders, Injector, Provider, inject, makeEnvironmentProviders } from '@angular/core';
 import { APP_ENV } from '../config/app-config';
 import { ANALYTICS_REPOSITORY } from './analytics.repository';
+import { ATTENDANCE_DEMO_TOOLS, ATTENDANCE_REPOSITORY } from './attendance.repository';
 import { CATALOG_REPOSITORY } from './catalog.repository';
 import { DIRECTORY_REPOSITORY } from './directory.repository';
+import { GRADES_REPOSITORY } from './grades.repository';
 import { GROUP_REPOSITORY } from './group.repository';
+import { JUSTIFICATION_REPOSITORY } from './justification.repository';
 import { lazyRepository } from './lazy-repository';
 import { SCHEDULE_REPOSITORY } from './schedule.repository';
 import { TERM_REPOSITORY } from './term.repository';
@@ -34,6 +37,11 @@ export function provideDataSources(): EnvironmentProviders {
     { provide: CATALOG_REPOSITORY, useFactory: mock(() => import('../mock/mock-catalog-directory.repositories').then((m) => m.MockCatalogRepository)) },
     { provide: DIRECTORY_REPOSITORY, useFactory: mock(() => import('../mock/mock-catalog-directory.repositories').then((m) => m.MockDirectoryRepository)) },
     { provide: ANALYTICS_REPOSITORY, useFactory: mock(() => import('../mock/mock-analytics.repository').then((m) => m.MockAnalyticsRepository)) },
+    { provide: ATTENDANCE_REPOSITORY, useFactory: mock(() => import('../mock/mock-attendance.repository').then((m) => m.MockAttendanceRepository)) },
+    // Solo mock (sin endpoint para el docente): simula check-in QR y toque NFC. Una implementación HTTP no lo proporciona.
+    { provide: ATTENDANCE_DEMO_TOOLS, useFactory: mock(() => import('../mock/mock-attendance.repository').then((m) => m.MockAttendanceRepository)) },
+    { provide: GRADES_REPOSITORY, useFactory: mock(() => import('../mock/mock-grades.repository').then((m) => m.MockGradesRepository)) },
+    { provide: JUSTIFICATION_REPOSITORY, useFactory: mock(() => import('../mock/mock-justification.repository').then((m) => m.MockJustificationRepository)) },
   ];
   return makeEnvironmentProviders(providers);
 }

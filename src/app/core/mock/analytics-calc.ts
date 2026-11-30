@@ -1,6 +1,6 @@
 import { AttendanceSummary, GradeCategory, GradesSummary } from '../../shared/models/analytics.model';
 import { attendancePct, round2 } from '../../shared/utils/attendance';
-import { SubjectEnrollmentFact } from './fixtures/academic.seed';
+import { SubjectEnrollmentFact } from './facts';
 
 /** Categoría del backend: NA < 80, SA 80–89.99, DE 90–99.99, AU = 100. Nunca redondea antes de clasificar. */
 export function categoryOf(score: number): GradeCategory {
