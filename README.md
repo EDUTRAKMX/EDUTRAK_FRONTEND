@@ -149,26 +149,22 @@ flowchart LR
 
 ## 7. Integración con el backend
 
-El frontend consumirá una **API HTTP/JSON implementada en Go**, alojada en [EDUTRAK_BACKEND](https://github.com/EDUTRAKMX/EDUTRAK_BACKEND).
+El frontend consume la **API HTTP/JSON en Go** ([EDUTRAK_BACKEND](https://github.com/EDUTRAKMX/EDUTRAK_BACKEND), contrato en `api/openapi.yaml` de ese repositorio) con PostgreSQL. Hay **dos modos separados**:
 
-El contrato definitivo (endpoints, cuerpos de petición, respuestas, códigos y autenticación) deberá acordarse y documentarse antes de conectar cada módulo. No se publican rutas ni puertos inventados como si ya estuvieran funcionando.
+- **Real:** `HttpAuthApi` + repositorios HTTP (`src/app/core/http/**`, cargados de forma diferida), cookie de refresh `HttpOnly`, access token solo en memoria, interceptor con Bearer/CSRF y un único reintento ante 401. Nunca se sustituye una respuesta fallida por datos simulados.
+- **Demo:** `MockAuthApi` + `MockDatabase` (solo en `npm start` y `ng build -c demo`). El build de producción no los contiene.
 
-**Buenas prácticas previstas:** modelos de TypeScript para DTO, tratamiento consistente de errores, paginación/filtros cuando aplique e interceptores limitados a responsabilidades comunes.
+Documentos: [`docs/FULL_INTEGRATION_REPORT.md`](docs/FULL_INTEGRATION_REPORT.md), [`docs/API_CONTRACT_MATRIX.md`](docs/API_CONTRACT_MATRIX.md), [`docs/REAL_INTEGRATION_TEST_REPORT.md`](docs/REAL_INTEGRATION_TEST_REPORT.md), [`docs/LOCAL_SETUP.md`](docs/LOCAL_SETUP.md), [`docs/PRODUCTION_DEPLOYMENT_REQUIREMENTS.md`](docs/PRODUCTION_DEPLOYMENT_REQUIREMENTS.md), [`docs/FULL_INTEGRATION_PROGRESS.md`](docs/FULL_INTEGRATION_PROGRESS.md).
 
 ## 8. Instalación y ejecución local
 
-**Pendiente de completar cuando se inicialice el proyecto Angular.** No existe todavía una versión del runtime, un `package.json` o comandos de ejecución verificados públicamente en este repositorio.
+Node 24 / npm 11, Angular 22. `npm ci`. Tres formas de ejecutar (detalle y cuentas ficticias en [`docs/LOCAL_SETUP.md`](docs/LOCAL_SETUP.md)):
 
-Cuando el código esté disponible, documentar aquí:
+- **Real (Angular + Go + PostgreSQL):** levantar PostgreSQL y la API con los scripts `scripts/integration/` del backend y luego `npm run start:local` → `https://localhost:4200` (HTTPS con proxy `/api` de mismo origen).
+- **Demo con mocks:** `npm start` → `http://localhost:4200`.
+- **Builds:** `npm run build` (producción, sin mocks), `npx ng build -c demo`, `npm run build:local`.
 
-1. Versión real de **Node.js**, gestor de paquetes y Angular CLI.
-2. Procedimiento de instalación reproducible (por ejemplo `npm ci`, **solo si existe lockfile compatible**).
-3. Variables de configuración no sensibles para la URL de API.
-4. Comando real de desarrollo y URL local.
-5. Comando real de compilación y salida de build.
-6. Comandos de lint y pruebas respaldados por `package.json`.
-
-No subir `.env` con secretos ni asumir que una URL de API de ejemplo está operativa.
+No subir `.env` con secretos. Las cuentas y claves de la guía son ficticias y solo locales.
 
 ## 9. Pruebas y calidad (propuesta)
 
@@ -221,8 +217,12 @@ Las pruebas unitarias se ubicarán junto a sus componentes o servicios, normalme
 ## Verificación y herramientas de desarrollo (Fase 7)
 
 - `npm start` — servidor de desarrollo con datos simulados.
-- `npm run build` — build de producción (**no incluye mocks ni credenciales demo**; aún sin autenticación ni repositorios HTTP, así que no es desplegable). `npx ng build -c demo` — build de demostración con mocks.
+- `npm run build` — build de producción (**no incluye mocks ni credenciales demo**; autenticación y repositorios HTTP reales). `npx ng build -c demo` — build de demostración con mocks. `npm run start:local` — integración real con HTTPS y proxy.
+- `npm run e2e:real` / `node scripts/e2e-real/<escenario>.mjs` — suite de integración REAL (requiere PostgreSQL + API + `start:local`).
 - `npx ng test --watch=false` — pruebas unitarias (Vitest).
 - `npm run e2e:auth|director|professor|tutor|student|hardening` — verificaciones funcionales con Playwright (requieren `npm start` y `npx playwright install chromium`; **no son pruebas unitarias ni miden cobertura**).
 - `npm run icons:generate` — regenera `src/app/shared/icons/lucide-icons.ts` al usar un icono nuevo. `npm run audit:imports` — ciclos, archivos huérfanos y `any`.
 - Informes: `docs/FRONTEND_HARDENING_REPORT.md`, `docs/FRONTEND_VALIDATION_REPORT.md`, `docs/BACKEND_CONTRACT_GAP_ANALYSIS.md`, `docs/HTTP_INTEGRATION_PLAN.md`.
+
+## Integración real en Windows
+Guía completa en `docs/LOCAL_SETUP.md` (PowerShell: `scripts/integration/*.ps1` del backend + `npm run start:local`). Destinos del Director: Asignaciones de tutores, Analytics y Alertas con datos reales; Auditoría aún no disponible.

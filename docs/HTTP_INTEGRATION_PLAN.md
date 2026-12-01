@@ -1,5 +1,8 @@
 # EDUTRAK — Plan técnico de integración HTTP (frontend ↔ backend Go)
 
+> **ACTUALIZACIÓN (integración completa):** este plan es **histórico**. La infraestructura HTTP, la autenticación por cookie y los 11 repositorios HTTP están implementados y verificados con el backend real. Vigente: `API_CONTRACT_MATRIX.md`, `FULL_INTEGRATION_REPORT.md` y `LOCAL_SETUP.md`.
+
+
 > Fase 7 (hardening). **Es un plan: no se implementó ninguna solicitud HTTP.** Requiere autorización antes de comenzar. Referencias: `docs/BACKEND_CONTRACT_GAP_ANALYSIS.md`, `EDUTRAK BACK/docs/FRONTEND_INTEGRATION.md` y `api/openapi.yaml`.
 
 ## 1. Estado de partida (verificado en esta fase)

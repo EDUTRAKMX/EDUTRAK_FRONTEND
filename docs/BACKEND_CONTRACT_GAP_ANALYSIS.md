@@ -1,5 +1,8 @@
 # EDUTRAK — Análisis de brechas de contrato frontend ↔ backend
 
+> **ACTUALIZACIÓN:** informe **histórico** (previo a las Fases 8 y 9.1 del backend). D-05 y D-12 se resolvieron en el backend (`GET /api/users`, `GET /api/academic/terms/relevant`) y se consumen en `core/http/repositories/academic.http.ts`. El estado vigente de cada contrato está en `API_CONTRACT_MATRIX.md`.
+
+
 > Fase 7 (hardening). Fuente: `EDUTRAK BACK/api/openapi.yaml`, `docs/FRONTEND_INTEGRATION.md` y el código Go de `internal/*` (lectura únicamente, sin modificar el backend). Contrasta cada interfaz de repositorio del frontend (`src/app/core/data/*.repository.ts`, `core/auth/auth.api.ts`) con el endpoint real.
 > No se inventó ningún endpoint. «Compat.» = compatibilidad: **D** directa, **DTO** con adaptación de DTO, **C** requiere componer varias solicitudes, **F** requiere cambio en el frontend, **B** requiere cambio en el backend, **M** exclusivamente mock, **I** pendiente de decisión institucional.
 
