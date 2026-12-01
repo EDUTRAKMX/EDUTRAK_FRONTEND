@@ -72,8 +72,9 @@ await scenario('returnUrl externo', async (page) => {
 // 3. Marcadores del Director: «Pronto» y aviso honesto
 await scenario('marcadores del Director', async (page) => {
   const pronto = await page.locator('edu-sidebar span:has-text("Pronto")').count();
-  check('el sidebar marca 4 destinos sin pantalla como «Pronto»', pronto === 4, String(pronto));
-  for (const r of ['analytics', 'alertas', 'asignaciones-tutores', 'auditoria']) {
+  // Cierre de la integración: Asignaciones de tutores, Analytics y Alertas ya tienen pantalla; solo Auditoría sigue sin contrato.
+  check('el sidebar marca solo 1 destino sin pantalla (Auditoría) como «Pronto»', pronto === 1, String(pronto));
+  for (const r of ['auditoria']) {
     await page.goto(`${BASE}/director/${r}`); await page.waitForSelector('edu-placeholder-page');
     const t = norm(await page.locator('edu-placeholder-page').innerText());
     check(`/director/${r}: aviso «Aún no disponible» (sin referirse a «fases»)`, t.includes('aún no disponible') && !t.includes('fase 1'));

@@ -53,7 +53,7 @@ await scenario('rutas y sidebar', async (page) => {
     await page.click(`edu-sidebar a:has-text("${label}")`); await page.waitForSelector(`h1:has-text("${label}")`);
     check(`sidebar → ${label}`, true);
   }
-  await page.goto(`${BASE}/director/analytics`); await page.waitForSelector('text=Aún no disponible');
+  await page.goto(`${BASE}/director/auditoria`); await page.waitForSelector('text=Aún no disponible');
   check('Analytics sigue como marcador', true);
 });
 for (const role of ['alumno', 'profesor', 'tutor']) {
