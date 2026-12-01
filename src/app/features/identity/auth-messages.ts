@@ -4,6 +4,9 @@ import { AuthError } from '../../core/auth/auth.api';
 export function loginErrorMessage(error: unknown): string {
   if (error instanceof AuthError) {
     if (error.status === 401) return 'El número institucional o la contraseña son incorrectos.';
+    if (error.status === 403 && error.code === 'account_inactive') return 'Tu cuenta está desactivada. Contacta a la administración.';
+    if (error.status === 403) return 'No fue posible validar el origen de la solicitud. Recarga la página e inténtalo de nuevo.';
+    if (error.status === 0) return 'No se pudo conectar con el servidor. Verifica tu conexión e inténtalo de nuevo.';
     if (error.status === 429) {
       const wait = error.retryAfter ? ` Inténtalo de nuevo en ${error.retryAfter} segundos.` : ' Inténtalo más tarde.';
       return `Demasiados intentos fallidos.${wait}`;

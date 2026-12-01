@@ -1,3 +1,4 @@
+import { Subscription } from 'rxjs';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -81,7 +82,7 @@ const MANUAL_ERROR: Record<string, string> = {
             </div>
             <p class="m-0 text-[12px] leading-[normal] text-muted">{{ d.assignment.subject_name }} · {{ d.assignment.group_code }} · {{ d.time }} · <strong class="font-semibold text-ink">{{ counts().total - counts().pending }} de {{ counts().total }} registrados</strong></p>
           </div>
-          @if (open()) { <button type="button" class="hidden h-10 shrink-0 items-center rounded-button bg-primary px-4 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-50 lg:inline-flex" [disabled]="busy()" (click)="askClose()">Finalizar asistencia</button> }
+          @if (open()) { <button type="button" class="hidden h-10 shrink-0 items-center rounded-button bg-primary-strong px-4 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-50 lg:inline-flex" [disabled]="busy()" (click)="askClose()">Finalizar asistencia</button> }
         </header>
 
         <!-- Móvil: tarjeta de sesión con avance -->
@@ -112,12 +113,12 @@ const MANUAL_ERROR: Record<string, string> = {
               }
               <ng-container *ngTemplateOutlet="lastRecord" />
               <div class="lg:hidden"><ng-container *ngTemplateOutlet="tiles; context: { five: false }" /></div>
-              <button type="button" class="h-10 w-full rounded-button border border-primary bg-surface text-[13px] font-semibold text-primary hover:bg-success-bg lg:hidden" [disabled]="busy()" (click)="askClose()">Finalizar asistencia</button>
+              <button type="button" class="h-10 w-full rounded-button border border-primary bg-surface text-[13px] font-semibold text-primary-strong hover:bg-success-bg lg:hidden" [disabled]="busy()" (click)="askClose()">Finalizar asistencia</button>
             </div>
             <div class="flex min-w-0 flex-col gap-3" [class.hidden]="tab() !== 'manual'" [class.lg:flex]="true">
               <div class="lg:hidden"><ng-container *ngTemplateOutlet="tiles; context: { five: false }" /></div>
               <ng-container *ngTemplateOutlet="list" />
-              <button type="button" class="h-10 w-full rounded-button border border-primary bg-surface text-[13px] font-semibold text-primary hover:bg-success-bg disabled:opacity-50 lg:hidden" [disabled]="busy()" (click)="askClose()">Finalizar asistencia</button>
+              <button type="button" class="h-10 w-full rounded-button border border-primary bg-surface text-[13px] font-semibold text-primary-strong hover:bg-success-bg disabled:opacity-50 lg:hidden" [disabled]="busy()" (click)="askClose()">Finalizar asistencia</button>
             </div>
           </div>
         } @else {
@@ -141,7 +142,7 @@ const MANUAL_ERROR: Record<string, string> = {
     <ng-template #tabsBar>
       <div class="inline-flex w-full gap-1 rounded-button bg-neutral-bg p-[3px]" role="tablist" aria-label="Modo de registro">
         @for (t of tabs; track t.id) {
-          <button type="button" role="tab" class="flex h-9 flex-1 items-center justify-center gap-1 rounded-control text-[13px] font-semibold leading-[normal]" [class]="tab() === t.id ? 'bg-surface text-primary shadow-dot' : 'text-muted hover:text-ink'" [attr.aria-selected]="tab() === t.id" (click)="setTab(t.id)"><edu-icon [name]="t.icon" [size]="16" />{{ t.label }}</button>
+          <button type="button" role="tab" class="flex h-9 flex-1 items-center justify-center gap-1 rounded-control text-[13px] font-semibold leading-[normal]" [class]="tab() === t.id ? 'bg-surface text-primary-strong shadow-dot' : 'text-muted hover:text-ink'" [attr.aria-selected]="tab() === t.id" (click)="setTab(t.id)"><edu-icon [name]="t.icon" [size]="16" />{{ t.label }}</button>
         }
       </div>
     </ng-template>
@@ -198,7 +199,7 @@ const MANUAL_ERROR: Record<string, string> = {
 
     <ng-template #nfcPanel>
       <div class="flex flex-col items-center gap-3 rounded-card border border-border bg-surface px-6 py-8 shadow-card">
-        <span class="flex size-[120px] items-center justify-center rounded-full border-2 border-primary bg-success-bg"><span class="flex size-[84px] items-center justify-center rounded-full bg-primary text-white"><edu-icon [name]="icons.nfc" [size]="40" /></span></span>
+        <span class="flex size-[120px] items-center justify-center rounded-full border-2 border-primary bg-success-bg"><span class="flex size-[84px] items-center justify-center rounded-full bg-primary-strong text-white"><edu-icon [name]="icons.nfc" [size]="40" /></span></span>
         <p class="m-0 text-[16px] font-bold leading-[normal] text-ink">Esperando lectura NFC</p>
         <p class="m-0 text-[12px] leading-[normal] text-muted">Acerca el dispositivo del alumno</p>
       </div>
@@ -207,6 +208,7 @@ const MANUAL_ERROR: Record<string, string> = {
 
     <ng-template #qrPanel>
       <div class="flex flex-col items-center gap-3 rounded-card border border-border bg-surface px-6 py-6 shadow-card">
+        @if (qrNotice(); as notice) { <p class="m-0 text-center text-[12px] leading-5 text-warning-fg" role="status" data-testid="qr-notice">{{ notice }}</p> }
         @if (qr(); as token) {
           <edu-qr-code [value]="payload()" label="Código QR de la asistencia" class="size-[170px] rounded-control border border-border" />
         } @else {
@@ -216,8 +218,8 @@ const MANUAL_ERROR: Record<string, string> = {
         <p class="m-0 text-[12px] leading-[normal] text-muted">Muestra el código a tus alumnos</p>
         <span class="inline-flex items-center gap-1 rounded-full bg-warning-bg px-3 py-1 text-[12px] font-semibold leading-[normal] text-warning-fg" role="timer" aria-live="off"><edu-icon [name]="icons.clock" [size]="13" />Expira en {{ remainingLabel() }}</span>
         <div class="flex gap-2">
-          <button type="button" class="inline-flex h-9 items-center gap-1 rounded-control border border-primary bg-surface px-3 text-[12px] font-semibold text-primary hover:bg-success-bg disabled:opacity-50" [disabled]="!qr()" (click)="fullscreen.set(true)"><edu-icon [name]="icons.maximize" [size]="14" />Pantalla completa</button>
-          <button type="button" class="inline-flex h-9 items-center gap-1 rounded-control bg-primary px-3 text-[12px] font-semibold text-white hover:opacity-90 disabled:opacity-50" [disabled]="rotating()" (click)="rotate()"><edu-icon [name]="icons.refresh" [size]="14" />Regenerar QR</button>
+          <button type="button" class="inline-flex h-9 items-center gap-1 rounded-control border border-primary bg-surface px-3 text-[12px] font-semibold text-primary-strong hover:bg-success-bg disabled:opacity-50" [disabled]="!qr()" (click)="fullscreen.set(true)"><edu-icon [name]="icons.maximize" [size]="14" />Pantalla completa</button>
+          <button type="button" class="inline-flex h-9 items-center gap-1 rounded-control bg-primary-strong px-3 text-[12px] font-semibold text-white hover:opacity-90 disabled:opacity-50" [disabled]="rotating()" (click)="rotate()"><edu-icon [name]="icons.refresh" [size]="14" />Regenerar QR</button>
         </div>
       </div>
       <ng-container *ngTemplateOutlet="demoBox; context: { kind: 'qr' }" />
@@ -231,10 +233,10 @@ const MANUAL_ERROR: Record<string, string> = {
         </div>
         <div class="flex gap-1 overflow-x-auto" role="group" aria-label="Filtrar por estado">
           @for (f of filters(); track f.value) {
-            <button type="button" class="shrink-0 whitespace-nowrap rounded-full border px-3 py-[5px] text-[11px] font-semibold leading-[normal]" [class]="filter() === f.value ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-ink hover:bg-canvas'" [attr.aria-pressed]="filter() === f.value" (click)="filter.set(f.value)">{{ f.label }} · {{ f.count }}</button>
+            <button type="button" class="shrink-0 whitespace-nowrap rounded-full border px-3 py-[5px] text-[11px] font-semibold leading-[normal]" [class]="filter() === f.value ? 'border-primary bg-primary-strong text-white' : 'border-border bg-surface text-ink hover:bg-canvas'" [attr.aria-pressed]="filter() === f.value" (click)="filter.set(f.value)">{{ f.label }} · {{ f.count }}</button>
           }
         </div>
-        @if (open()) { <button type="button" class="h-10 w-full rounded-button bg-primary text-[14px] font-semibold text-white hover:opacity-90 disabled:opacity-50 lg:hidden" [disabled]="busy()" (click)="markAll()">Todos presentes</button> }
+        @if (open()) { <button type="button" class="h-10 w-full rounded-button bg-primary-strong text-[14px] font-semibold text-white hover:opacity-90 disabled:opacity-50 lg:hidden" [disabled]="busy()" (click)="markAll()">Todos presentes</button> }
         <p class="m-0 flex items-center justify-center gap-3 text-[11px] leading-[normal] text-muted lg:hidden"><span class="inline-flex items-center gap-1 text-success-fg"><edu-icon [name]="icons.check" [size]="12" />Presente</span><span class="inline-flex items-center gap-1 text-warning-fg"><edu-icon [name]="icons.clock" [size]="12" />Retardo</span><span class="inline-flex items-center gap-1 text-danger-fg"><edu-icon [name]="icons.x" [size]="12" />Falta</span></p>
         @if (shownRows().length === 0) {
           <p class="m-0 py-6 text-center text-[13px] text-muted">Ningún alumno coincide con la búsqueda o el filtro.</p>
@@ -263,7 +265,7 @@ const MANUAL_ERROR: Record<string, string> = {
             }
           </div>
         }
-        @if (!desktop() && open()) { <button type="button" class="h-11 w-full rounded-button bg-primary text-[14px] font-semibold text-white hover:opacity-90 disabled:opacity-50" [disabled]="busy() || draft().size === 0" (click)="saveDraft()">Guardar asistencia{{ draft().size ? ' (' + draft().size + ')' : '' }}</button> }
+        @if (!desktop() && open()) { <button type="button" class="h-11 w-full rounded-button bg-primary-strong text-[14px] font-semibold text-white hover:opacity-90 disabled:opacity-50" [disabled]="busy() || draft().size === 0" (click)="saveDraft()">Guardar asistencia{{ draft().size ? ' (' + draft().size + ')' : '' }}</button> }
       </section>
     </ng-template>
   `,
@@ -283,11 +285,16 @@ export class AttendanceActivePage {
   protected readonly demoAvailable = this.demo !== null;
 
   protected readonly icons = { back: LucideChevronLeft, chevron: LucideChevronRight, clock: LucideClock, file: LucideFileText, check: LucideCheck, x: LucideX, nfc: LucideNfc, maximize: LucideMaximize, refresh: LucideRefreshCw };
+  /**
+   * NFC no tiene contrato en el backend ni requisitos aprobados: con la API real la pestaña NO existe (solo QR y Manual). En la demo
+   * se conserva la pestaña de Figma con su simulación claramente rotulada.
+   */
   protected readonly tabs: { id: Tab; label: string; icon: LucideIconInput }[] = [
-    { id: 'nfc', label: 'NFC', icon: LucideNfc }, { id: 'qr', label: 'QR', icon: LucideQrCode }, { id: 'manual', label: 'Manual', icon: LucideListChecks },
+    ...(this.demo ? [{ id: 'nfc' as const, label: 'NFC', icon: LucideNfc }] : []),
+    { id: 'qr', label: 'QR', icon: LucideQrCode }, { id: 'manual', label: 'Manual', icon: LucideListChecks },
   ];
   protected readonly buttons = [
-    { status: 'PRESENT' as const, icon: LucideCheck, verb: 'Marcar presente', on: 'border-primary bg-primary text-white', off: 'border-border bg-surface text-success-fg hover:bg-success-bg' },
+    { status: 'PRESENT' as const, icon: LucideCheck, verb: 'Marcar presente', on: 'border-primary bg-primary-strong text-white', off: 'border-border bg-surface text-success-fg hover:bg-success-bg' },
     { status: 'LATE' as const, icon: LucideClock, verb: 'Marcar retardo', on: 'border-progress-warning bg-progress-warning text-white', off: 'border-border bg-surface text-warning-fg hover:bg-warning-bg' },
     { status: 'ABSENT' as const, icon: LucideX, verb: 'Marcar falta', on: 'border-danger-fg bg-danger-fg text-white', off: 'border-border bg-surface text-danger-fg hover:bg-danger-bg' },
   ];
@@ -302,7 +309,7 @@ export class AttendanceActivePage {
   protected readonly loading = signal(true);
   protected readonly error = signal<'not-found' | 'failed' | null>(null);
   protected readonly busy = signal(false);
-  protected readonly tab = signal<Tab>('nfc');
+  protected readonly tab = signal<Tab>(this.demo ? 'nfc' : 'qr');
   protected readonly query = signal('');
   protected readonly filter = signal<RowStatus | ''>('');
   protected readonly closeOpen = signal(false);
@@ -313,6 +320,10 @@ export class AttendanceActivePage {
   protected readonly qr = signal<QrToken | null>(null);
   protected readonly remaining = signal(0);
   protected readonly rotating = signal(false);
+  /** Aviso bajo el QR (sesión cerrada por otra vía o sin conexión). */
+  protected readonly qrNotice = signal<string | null>(null);
+  private rotateFailures = 0;
+  private nextRotateAt = 0;
   protected readonly fullscreen = signal(false);
 
   protected readonly open = computed(() => this.vm()?.detail.session.status === 'OPEN');
@@ -374,9 +385,10 @@ export class AttendanceActivePage {
         const t = this.qr();
         const left = t ? Math.max(0, Math.ceil((Date.parse(t.expires_at) - Date.now()) / 1000)) : 0;
         this.remaining.set(left);
-        if (t && left === 0 && !this.rotating()) this.rotate();
+        // Sin token todavía (la primera rotación falló) o token vencido: rotar, respetando la espera tras un fallo.
+        if ((!t || left === 0) && !this.rotating() && Date.now() >= this.nextRotateAt) this.rotate();
       }, 1000);
-      onCleanup(() => clearInterval(timer));
+      onCleanup(() => { clearInterval(timer); this.rotation?.unsubscribe(); this.rotating.set(false); });
     });
   }
 
@@ -493,14 +505,41 @@ export class AttendanceActivePage {
   }
 
   // ---- QR y demostración
+  /**
+   * Rota el token del QR (lo emite el backend). Si el backend confirma que la sesión ya está cerrada (409 `session_closed`) o ya no
+   * es accesible (403/404), DETIENE la rotación y recarga la sesión (la pantalla pasa a «cerrada»). Un fallo temporal (red,
+   * timeout, 5xx) NO se confunde con un cierre: se avisa y se reintenta con espera creciente (2 s … 15 s).
+   * Al destruirse el componente (cambio de ruta, logout, sesión vencida) el temporizador se limpia en `onCleanup` del efecto y la
+   * petición en curso se cancela con la suscripción.
+   */
   protected rotate(): void {
-    if (this.rotating() || !this.open()) return;
+    if (this.rotating() || !this.open() || Date.now() < this.nextRotateAt) return;
     this.rotating.set(true);
-    this.repo.rotateQr(this.sessionId()).subscribe({
-      next: (t) => { this.qr.set(t); this.remaining.set(Math.max(0, Math.ceil((Date.parse(t.expires_at) - Date.now()) / 1000))); this.rotating.set(false); },
-      error: () => this.rotating.set(false),
+    this.rotation?.unsubscribe();
+    this.rotation = this.repo.rotateQr(this.sessionId()).subscribe({
+      next: (t) => {
+        this.rotateFailures = 0;
+        this.nextRotateAt = 0;
+        this.qrNotice.set(null);
+        this.qr.set(t);
+        this.remaining.set(Math.max(0, Math.ceil((Date.parse(t.expires_at) - Date.now()) / 1000)));
+        this.rotating.set(false);
+      },
+      error: (e: unknown) => {
+        this.rotating.set(false);
+        if (e instanceof ApiError && (e.code === 'session_closed' || e.status === 403 || e.status === 404)) {
+          this.qr.set(null);
+          this.qrNotice.set('La sesión de asistencia ya fue cerrada.');
+          this.load(true); // refresca el estado: `open()` pasa a falso y el efecto detiene la rotación
+          return;
+        }
+        this.rotateFailures++;
+        this.nextRotateAt = Date.now() + Math.min(15_000, 1000 * 2 ** this.rotateFailures);
+        this.qrNotice.set('No se pudo actualizar el código QR (sin conexión con el servidor). Reintentando…');
+      },
     });
   }
+  private rotation: Subscription | null = null;
 
   protected simulate(kind: 'qr' | 'nfc'): void {
     const target = this.demoTarget() || this.pendingRows()[0]?.id;

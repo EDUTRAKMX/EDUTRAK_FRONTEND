@@ -46,7 +46,7 @@ import { ClassState, Notice, StudentDataService, TodayClass } from '../student-d
             @if (d.averageDelta !== null) { <span class="font-semibold" [class]="d.averageDelta < 0 ? 'text-danger-fg' : 'text-success-fg'">{{ d.averageDelta > 0 ? '+' : '' }}{{ d.averageDelta }}</span> vs unidad anterior } @else { Sin unidades comparables }
           </edu-stat-card>
           <edu-stat-card label="Asistencia" [value]="d.attendancePct === null ? '—' : round(d.attendancePct) + '%'" [icon]="icons.attendance" tone="warning"><span class="font-semibold text-warning-fg">{{ d.absences }}</span> {{ d.absences === 1 ? 'falta' : 'faltas' }}</edu-stat-card>
-          <edu-stat-card label="Materias" [value]="'' + d.subjects" [icon]="icons.subjects" tone="info">{{ d.subjectsOnTrack }} al corriente</edu-stat-card>
+          <edu-stat-card label="Materias" [value]="'' + d.subjects" [icon]="icons.subjects" tone="info">@if (d.subjectsOnTrack !== null) { {{ d.subjectsOnTrack }} al corriente } @else { Materias del periodo }</edu-stat-card>
           <edu-stat-card label="Justificantes" [value]="'' + d.pendingJustifications" [icon]="icons.requests" tone="danger">{{ d.pendingLabel }}</edu-stat-card>
         </section>
 

@@ -66,7 +66,7 @@ export const RULE_ICON = { GRADE_NA_UNIT: LucideTrendingDown, ATTENDANCE_DROP: L
             <edu-search-input class="min-w-0 lg:flex-1 lg:max-w-[360px]" label="Buscar alerta" placeholder="Buscar por alumno o tipo…" [value]="query()" (valueChange)="setQuery($event)" />
             <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
               @for (c of chips(); track c.id) {
-                <button type="button" class="rounded-full px-3 py-[5px] text-[11px] font-semibold leading-[normal]" [class]="chip() === c.id ? 'bg-primary text-white' : 'border border-border bg-surface text-ink hover:bg-canvas'" [attr.aria-pressed]="chip() === c.id" (click)="setChip(c.id)">{{ c.label }} · {{ c.count }}</button>
+                <button type="button" class="rounded-full px-3 py-[5px] text-[11px] font-semibold leading-[normal]" [class]="chip() === c.id ? 'bg-primary-strong text-white' : 'border border-border bg-surface text-ink hover:bg-canvas'" [attr.aria-pressed]="chip() === c.id" (click)="setChip(c.id)">{{ c.label }} · {{ c.count }}</button>
               }
             </div>
           </div>

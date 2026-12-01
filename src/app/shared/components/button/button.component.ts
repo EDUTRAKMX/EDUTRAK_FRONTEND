@@ -25,6 +25,6 @@ export class ButtonComponent {
   protected classes(): string {
     return this.variant() === 'secondary'
       ? `${BASE} border border-border bg-surface text-ink hover:bg-canvas`
-      : `${BASE} bg-primary text-white hover:opacity-90`;
+      : `${BASE} bg-primary-strong text-white hover:opacity-90`;
   }
 }

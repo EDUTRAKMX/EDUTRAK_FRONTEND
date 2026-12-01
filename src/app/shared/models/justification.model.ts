@@ -74,6 +74,8 @@ export interface EvidenceDraft {
   readonly original_filename: string;
   readonly mime_type: JustificationEvidence['mime_type'];
   readonly size_bytes: number;
+  /** Archivo real seleccionado por la persona. Solo el repositorio HTTP lo envía (multipart); el mock lo ignora. */
+  readonly file?: File;
 }
 
 /** Cuerpo de `POST /api/justifications` (el alumno sale del token: `student_id` NO se envía). */

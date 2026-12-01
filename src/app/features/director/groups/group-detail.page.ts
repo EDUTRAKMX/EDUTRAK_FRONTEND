@@ -44,7 +44,7 @@ interface Tab {
           <a [routerLink]="backLink()" class="flex size-8 shrink-0 items-center justify-center rounded-full text-ink hover:bg-canvas lg:hidden" aria-label="Volver">
             <edu-icon [name]="back" [size]="22" />
           </a>
-          <span class="flex size-12 shrink-0 items-center justify-center rounded-tile bg-primary text-[16px] font-bold leading-[normal] text-white lg:size-[52px] lg:text-[18px]">{{ d.group.code }}</span>
+          <span class="flex size-12 shrink-0 items-center justify-center rounded-tile bg-primary-strong text-[16px] font-bold leading-[normal] text-white lg:size-[52px] lg:text-[18px]">{{ d.group.code }}</span>
           <div class="flex min-w-0 flex-col">
             <h1 class="m-0 text-[22px] font-bold leading-[normal] text-ink lg:text-[28px]">Grupo {{ d.group.code }}</h1>
             <p class="m-0 text-[12px] leading-[normal] text-muted"><span class="lg:hidden">{{ ordinal(d.group.level) }}</span><span class="hidden lg:inline">{{ d.group.level }}.º cuatrimestre</span> · {{ term(d.term.name) }}</p>
@@ -55,7 +55,7 @@ interface Tab {
           @for (tab of tabs; track tab.path) {
             <a
               [routerLink]="link(tab, d.group.id)"
-              routerLinkActive="!border-primary !text-primary font-bold"
+              routerLinkActive="!border-primary !text-primary-strong font-bold"
               [routerLinkActiveOptions]="{ exact: true }"
               #rla="routerLinkActive"
               [attr.aria-current]="rla.isActive ? 'page' : null"

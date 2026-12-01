@@ -34,6 +34,9 @@ export class MockAuthApi implements AuthApi {
   private readonly refreshTokens = new Map<string, RefreshEntry>();
   private readonly failures = new Map<string, { count: number; lockedUntil: number }>();
   private activeUserId: string | null = null;
+  /** El mock guarda en memoria su «cookie» de refresh (la API real la gestiona el navegador). */
+  private currentRefresh: string | null = null;
+  readonly restoresFromCookie = false;
 
   login(request: LoginRequest): Observable<AuthResult> {
     return this.respond(() => {
@@ -57,8 +60,9 @@ export class MockAuthApi implements AuthApi {
     });
   }
 
-  refresh(refreshToken: string): Observable<AuthResult> {
+  refresh(): Observable<AuthResult> {
     return this.respond(() => {
+      const refreshToken = this.currentRefresh ?? '';
       const entry = this.refreshTokens.get(refreshToken);
       this.refreshTokens.delete(refreshToken); // un solo uso
       if (!entry || Date.now() >= entry.sessionEndsAt) {
@@ -71,6 +75,7 @@ export class MockAuthApi implements AuthApi {
   logout(): Observable<void> {
     return this.respond(() => {
       this.activeUserId = null;
+      this.currentRefresh = null;
       this.refreshTokens.clear();
     });
   }
@@ -117,12 +122,12 @@ export class MockAuthApi implements AuthApi {
     const now = Date.now();
     const refreshToken = `mock-refresh.${crypto.randomUUID()}`;
     this.refreshTokens.set(refreshToken, { userId: account.user.id, sessionEndsAt });
+    this.currentRefresh = refreshToken;
     return {
       token_type: 'Bearer',
       access_token: `mock-access.${crypto.randomUUID()}`,
       access_expires_at: new Date(Math.min(now + ACCESS_TTL_MS, sessionEndsAt)).toISOString(),
-      refresh_token: refreshToken,
-      refresh_expires_at: new Date(sessionEndsAt).toISOString(),
+      session_expires_at: new Date(sessionEndsAt).toISOString(),
       user: this.currentUser(account),
     };
   }

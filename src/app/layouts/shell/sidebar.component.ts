@@ -25,7 +25,7 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
         <span class="size-8 shrink-0 rounded-button bg-secondary" aria-hidden="true"></span>
         @if (!collapsed()) {
           <div class="flex w-[156px] flex-col justify-center whitespace-nowrap">
-            <p class="m-0 text-[16px] font-semibold leading-[18px] tracking-[-0.3125px] text-primary">EDUTRAK</p>
+            <p class="m-0 text-[16px] font-semibold leading-[18px] tracking-[-0.3125px] text-primary-strong">EDUTRAK</p>
             <p class="m-0 text-[9px] font-light leading-[normal] text-secondary">Universidad Tecnológica de Torreón</p>
           </div>
         }

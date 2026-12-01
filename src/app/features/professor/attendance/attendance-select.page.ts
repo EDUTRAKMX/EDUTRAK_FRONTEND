@@ -80,7 +80,7 @@ interface DoneCard { readonly session: AttendanceSession; readonly subject: stri
                     <li class="rounded-full bg-neutral-bg px-2 py-[3px] text-muted">{{ c.students - c.registered }} pendientes</li>
                   </ul>
                 </div>
-                <a [routerLink]="['/profesor/asistencia', c.session.id]" class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-button bg-primary px-4 text-[13px] font-semibold text-white hover:opacity-90">Continuar pasando lista <edu-icon [name]="icons.arrow" [size]="16" /></a>
+                <a [routerLink]="['/profesor/asistencia', c.session.id]" class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-button bg-primary-strong px-4 text-[13px] font-semibold text-white hover:opacity-90">Continuar pasando lista <edu-icon [name]="icons.arrow" [size]="16" /></a>
               </article>
             }
           </section>
@@ -108,7 +108,7 @@ interface DoneCard { readonly session: AttendanceSession; readonly subject: stri
             @for (c of d.done; track c.session.id) {
               <a [routerLink]="['/profesor/asistencia', c.session.id]" class="flex items-center gap-3 rounded-card border border-border bg-surface px-4 py-3 shadow-card hover:bg-canvas">
                 <div class="flex min-w-0 flex-1 flex-col"><h3 class="m-0 truncate text-[14px] font-bold uppercase leading-[normal] text-ink">{{ c.subject }}</h3><p class="m-0 text-[12px] leading-[normal] text-muted">Grupo {{ c.group }} · {{ c.present }} de {{ c.students }} presentes · {{ c.time }}</p></div>
-                <edu-icon [name]="icons.done" [size]="22" class="text-primary" />
+                <edu-icon [name]="icons.done" [size]="22" class="text-primary-strong" />
               </a>
             } @empty { <p class="m-0 rounded-card border border-dashed border-border px-4 py-4 text-[13px] text-muted">Aún no has finalizado asistencias hoy.</p> }
           </section>
@@ -146,8 +146,9 @@ export class AttendanceSelectPage {
       pending: this.justifications.list({ status: 'PENDING_TEACHER' }),
     }).pipe(
       switchMap((b) => {
-        const active = b.terms.find((t) => t.status === 'active');
-        const ids = new Set(b.allGroups.filter((g) => g.academic_term_id === active?.id).map((g) => g.id));
+        // El backend permite varios periodos activos: se consideran las clases de TODOS (no se oculta ninguno).
+        const activeTerms = new Set(b.terms.filter((t) => t.status === 'active').map((t) => t.id));
+        const ids = new Set(b.allGroups.filter((g) => activeTerms.has(g.academic_term_id)).map((g) => g.id));
         const mine = b.assignments.filter((a) => ids.has(a.group_id));
         return (mine.length ? forkJoin(mine.map((a) => this.attendance.assignmentSummary(a.id))) : of([] as AssignmentAttendanceSummary[])).pipe(
           map((summaries) => ({ mine, schedules: b.schedules, summaries, pending: b.pending.filter((j) => mine.some((a) => a.id === j.teaching_assignment_id)).length })),

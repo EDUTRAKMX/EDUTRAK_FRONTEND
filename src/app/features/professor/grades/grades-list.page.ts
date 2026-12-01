@@ -64,7 +64,12 @@ export class GradesListPage {
   protected readonly pageSize = signal(10);
 
   private readonly cards = computed<AssignmentCardVm[]>(() => this.data.value()?.cards ?? []);
-  protected readonly termValue = computed(() => this.termFilter() ?? this.cards().find((c) => c.termActive)?.termId ?? ALL);
+  /** Con VARIOS periodos activos (el backend lo permite) no se oculta ninguno: por defecto «todos»; con uno solo, ese periodo. */
+  private readonly defaultTerm = computed(() => {
+    const active = [...new Set(this.cards().filter((c) => c.termActive).map((c) => c.termId))];
+    return active.length === 1 ? active[0] : ALL;
+  });
+  protected readonly termValue = computed(() => this.termFilter() ?? this.defaultTerm());
   protected readonly termOptions = computed<SelectOption[]>(() => {
     const seen = new Map<string, string>();
     for (const c of this.cards()) seen.set(c.termId, c.termName);

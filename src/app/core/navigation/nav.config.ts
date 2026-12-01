@@ -127,12 +127,12 @@ export const ROLE_NAVIGATION: Readonly<Record<UiRole, RoleNavigation>> = {
       { title: 'Gestión académica', items: [
         { path: 'periodos', label: 'Periodos académicos', icon: 'Calendars' },
         { path: 'grupos', label: 'Grupos', icon: 'UserRoundGroup' },
-        { path: 'asignaciones-tutores', label: 'Asignaciones de tutores', icon: 'ClipboardList', pending: true },
+        { path: 'asignaciones-tutores', label: 'Asignaciones de tutores', icon: 'ClipboardList' },
         { path: 'horarios', label: 'Horarios', icon: 'CalendarClock' },
       ] },
       { title: 'Seguimiento', items: [
-        { path: 'analytics', label: 'Analytics', icon: 'ChartNoAxesCombined', pending: true },
-        { path: 'alertas', label: 'Alertas', icon: 'BellRing', pending: true },
+        { path: 'analytics', label: 'Analytics', icon: 'ChartNoAxesCombined' },
+        { path: 'alertas', label: 'Alertas', icon: 'BellRing' },
       ] },
       { title: 'Administración', items: [
         { path: 'auditoria', label: 'Auditoría', icon: 'ClipboardCheck', pending: true },

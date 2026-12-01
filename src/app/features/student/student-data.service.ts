@@ -1,3 +1,4 @@
+import { APP_ENV } from '../../core/config/app-config';
 import { Injectable, inject } from '@angular/core';
 import { Observable, forkJoin, map } from 'rxjs';
 import { SessionStore } from '../../core/auth/session.store';
@@ -43,7 +44,8 @@ export interface StudentDashboard {
   readonly absences: number;
   readonly eligibleAbsences: number;
   readonly subjects: number;
-  readonly subjectsOnTrack: number;
+  /** `null` con el backend real: «al corriente» no tiene definición institucional. */
+  readonly subjectsOnTrack: number | null;
   readonly pendingJustifications: number;
   readonly pendingLabel: string;
   readonly classes: readonly TodayClass[];
@@ -75,6 +77,8 @@ export class StudentDataService {
   private readonly schedules = inject(SCHEDULE_REPOSITORY);
   private readonly groups = inject(GROUP_REPOSITORY);
   private readonly terms = inject(TERM_REPOSITORY);
+  /** Indicadores derivados en el navegador (solo demostración). */
+  private readonly derived = inject(APP_ENV).dataSource !== 'http';
 
   get studentId(): string {
     return this.session.user()?.id ?? '';
@@ -95,9 +99,13 @@ export class StudentDataService {
       sheet: this.sheet(), history: this.history(), requests: this.requests(), slots: this.schedules.list(), assignments: this.groups.listAllAssignments(), terms: this.terms.list(),
     }).pipe(
       map(({ sheet, history, requests, slots, assignments, terms }) => {
-        const term = terms.find((t) => t.status === 'active') ?? null;
-        const subjects = sheet.data.filter((s) => s.academic_term.id === term?.id && s.status === 'ACTIVE');
-        const att = history.data.filter((h) => h.academic_term.id === term?.id);
+        // El backend permite varios periodos activos: se consideran TODOS (no se oculta ninguna materia válida). La etiqueta muestra el
+        // más reciente (la lista llega ordenada) y, si hay más de uno, cuántos son.
+        const activeTerms = terms.filter((t) => t.status === 'active');
+        const activeIds = new Set(activeTerms.map((t) => t.id));
+        const term = activeTerms[0] ?? null;
+        const subjects = sheet.data.filter((s) => activeIds.has(s.academic_term.id) && s.status === 'ACTIVE');
+        const att = history.data.filter((h) => activeIds.has(h.academic_term.id));
         const scores = subjects.flatMap((s) => s.units.flatMap((u) => (u.grade ? [u.grade.score] : [])));
         const perUnit = new Map<number, number[]>();
         for (const s of subjects) for (const u of s.units) if (u.grade) perUnit.set(u.unit_number, [...(perUnit.get(u.unit_number) ?? []), u.grade.score]);
@@ -113,10 +121,11 @@ export class StudentDataService {
         const now = new Date();
         const classes = this.today(slots, new Set(assignments.map((a) => a.id)), now);
         return {
-          groupCode: sheet.data[0]?.group_code ?? '', termName: term?.name ?? '',
-          average: averageOf(scores), averageDelta: delta,
+          groupCode: sheet.data[0]?.group_code ?? '', termName: activeTerms.length > 1 ? `${activeTerms.length} periodos activos` : (term?.name ?? ''),
+          // Promedio, variación y «al corriente» NO tienen definición institucional: con el backend real no se muestran (solo la categoría por unidad que calcula el backend).
+          average: this.derived ? averageOf(scores) : null, averageDelta: this.derived ? delta : null,
           attendancePct: attendancePct(counts.p, counts.l, counts.a), absences: counts.a, eligibleAbsences: eligible,
-          subjects: subjects.length, subjectsOnTrack: subjects.filter((s) => !s.units.some((u) => u.grade?.category === 'NA')).length,
+          subjects: subjects.length, subjectsOnTrack: this.derived ? subjects.filter((s) => !s.units.some((u) => u.grade?.category === 'NA')).length : null,
           pendingJustifications: pending.length, pendingLabel: pending.length === 0 ? 'Sin solicitudes en revisión' : onlyTutor ? 'Pendiente por tutor' : 'En revisión',
           classes, totalMinutes: classes.reduce((n, c) => n + c.minutes, 0),
           notices: this.notices(att, absent.length, eligible, requests),

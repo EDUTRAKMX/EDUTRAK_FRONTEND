@@ -1,3 +1,4 @@
+import { APP_ENV } from '../../../core/config/app-config';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { LucideInfo } from '../../../shared/icons/lucide-icons';
 import { BadgeComponent } from '../../../shared/components/badge/badge.component';
@@ -37,7 +38,7 @@ const ALL = 'ALL';
       } @else {
         <aside class="flex gap-3 rounded-card border border-border bg-surface px-4 py-3 shadow-card" role="note">
           <span class="flex size-8 shrink-0 items-center justify-center rounded-control bg-info-bg text-info-fg"><edu-icon [name]="icons.info" [size]="18" /></span>
-          <div class="flex flex-col gap-[2px]"><p class="m-0 text-[14px] font-bold leading-[normal] text-ink">Tendencia reciente</p><p class="m-0 text-[12px] leading-5 text-muted">{{ trend() }} El sistema muestra la tendencia, no emite un diagnóstico (indicador simulado). Escala de 0 a 100: NA menor que 80, SA 80 a 89.99, DE 90 a 99.99 y AU 100.</p></div>
+          <div class="flex flex-col gap-[2px]"><p class="m-0 text-[14px] font-bold leading-[normal] text-ink">Tendencia reciente</p><p class="m-0 text-[12px] leading-5 text-muted">@if (derived) { {{ trend() }} El sistema muestra la tendencia, no emite un diagnóstico (indicador simulado). }Escala de 0 a 100: NA menor que 80, SA 80 a 89.99, DE 90 a 99.99 y AU 100.</p></div>
         </aside>
 
         <section class="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface px-4 py-4 shadow-card-lg" aria-label="Calificaciones por materia">
@@ -63,14 +64,14 @@ const ALL = 'ALL';
                         @else { <span class="text-[14px] font-bold text-muted" aria-label="Sin captura">—</span><span class="text-[10px] text-muted">Pendiente</span> }
                       </span>
                     }
-                    <span class="flex flex-col items-center gap-[2px]"><span class="text-[10px] font-semibold uppercase text-muted lg:hidden">Prom.</span><span class="text-[14px] font-bold text-ink" title="Indicador simulado">{{ avg(s) }}</span></span>
+                    <span class="flex flex-col items-center gap-[2px]"><span class="text-[10px] font-semibold uppercase text-muted lg:hidden">Prom.</span><span class="text-[14px] font-bold text-ink" title="Indicador simulado">{{ derived ? avg(s) : '—' }}</span></span>
                   </span>
-                  <span role="cell" class="hidden lg:inline"><edu-badge [tone]="estadoTone[estado(s)]">{{ estado(s) }}</edu-badge></span>
+                  <span role="cell" class="hidden lg:inline">@if (derived) { <edu-badge [tone]="estadoTone[estado(s)]">{{ estado(s) }}</edu-badge> } @else { <span class="text-muted" title="Sin definición institucional">—</span> }</span>
                 </div>
               }
             </div>
             <edu-pagination class="rounded-card border border-border bg-surface shadow-card lg:rounded-none lg:border-0 lg:border-t lg:shadow-none" noun="materias" [total]="filtered().length" [shown]="paged().length" [(page)]="page" [(pageSize)]="pageSize" />
-            <p class="m-0 text-[11px] leading-4 text-muted">Promedio y estado son indicadores simulados: el backend solo define la categoría por unidad. Solo lectura: las calificaciones las captura el profesor.</p>
+            <p class="m-0 text-[11px] leading-4 text-muted">@if (derived) { Promedio y estado son indicadores simulados: el backend solo define la categoría por unidad. } @else { El promedio y el estado de la materia no están definidos institucionalmente: solo se muestra la categoría de cada unidad que calcula el backend. } Solo lectura: las calificaciones las captura el profesor.</p>
           }
         </section>
       }
@@ -112,6 +113,8 @@ export class StudentGradesPage {
     return parts.length ? parts.join(' → ') + '.' : 'Aún no hay calificaciones capturadas.';
   });
 
+  /** Promedio/estado/tendencia derivados en el navegador: solo en la demostración (sin definición institucional). */
+  protected readonly derived = inject(APP_ENV).dataSource !== 'http';
   protected estado = (s: StudentSubjectGrades) => estadoOf(s.units.map((u) => u.grade?.score ?? null));
   protected avg = (s: StudentSubjectGrades): string => {
     const v = averageOf(s.units.flatMap((u) => (u.grade ? [u.grade.score] : [])));

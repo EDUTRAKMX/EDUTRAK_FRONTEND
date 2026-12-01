@@ -122,7 +122,7 @@ export class RangeCalendarComponent {
   }
 
   protected cellClass(cell: Cell): string {
-    if (this.isStart(cell) || this.isEnd(cell)) return 'bg-primary font-bold text-white';
+    if (this.isStart(cell) || this.isEnd(cell)) return 'bg-primary-strong font-bold text-white';
     const s = this.start();
     const e = this.end();
     if (s && e && cell.iso > s && cell.iso < e) return 'bg-success-bg text-success-fg font-medium';

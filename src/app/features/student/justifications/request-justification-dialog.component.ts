@@ -1,3 +1,4 @@
+import { APP_ENV } from '../../../core/config/app-config';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LucideFilePlus, LucideFileText, LucideUploadCloud, LucideX } from '../../../shared/icons/lucide-icons';
@@ -53,10 +54,10 @@ const kb = (n: number): string => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFix
           <edu-field for="rq-description" label="Descripción" [required]="true" [error]="err('description')">
             <textarea id="rq-description" rows="4" class="w-full resize-none rounded-button border bg-surface px-3 py-2 text-[14px] text-ink placeholder:text-muted" [class]="err('description') ? 'border-danger-fg' : 'border-border'" placeholder="Describe lo ocurrido" [maxlength]="maxDescription" [formControl]="form.controls.description" [attr.aria-invalid]="err('description') ? 'true' : null" [attr.aria-describedby]="err('description') ? 'rq-description-error' : null"></textarea>
           </edu-field>
-          <edu-field for="rq-evidence" label="Adjuntar evidencia" [required]="true" [error]="evidenceError()">
+          <edu-field for="rq-evidence" label="Adjuntar evidencia" [required]="evidenceRequired" [error]="evidenceError()">
             <div class="flex flex-col items-center gap-2 rounded-card border-2 border-dashed px-4 py-6 text-center" [class]="dragging() ? 'border-primary bg-success-bg' : evidenceError() ? 'border-danger-fg' : 'border-border'" (dragover)="$event.preventDefault(); dragging.set(true)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
               <edu-icon [name]="icons.upload" [size]="34" class="text-primary-light" />
-              <p class="m-0 text-[14px] leading-5 text-ink">Arrastra los archivos o <button type="button" class="font-semibold text-primary underline" (click)="picker.click()">Busca</button></p>
+              <p class="m-0 text-[14px] leading-5 text-ink">Arrastra los archivos o <button type="button" class="font-semibold text-primary-strong underline" (click)="picker.click()">Busca</button></p>
               <p class="m-0 text-[12px] leading-4 text-muted">PDF, JPG o PNG · Máx 10 MB · hasta 5 archivos</p>
               <p class="m-0 text-[11px] leading-4 text-warning-fg">Demostración: solo se registran el nombre, el tipo y el tamaño; no se guarda ni se sube el archivo.</p>
               <input #picker id="rq-evidence" type="file" class="sr-only" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-label="Seleccionar archivos de evidencia" [attr.aria-describedby]="evidenceError() ? 'rq-evidence-error' : null" (change)="onPick($any($event.target))" />
@@ -78,7 +79,7 @@ const kb = (n: number): string => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFix
       }
       <div slot="footer" class="flex flex-col-reverse gap-2 lg:flex-row lg:gap-3">
         <button type="button" class="inline-flex h-11 w-full items-center justify-center rounded-button border border-border bg-surface px-4 text-[16px] font-semibold text-ink hover:bg-canvas disabled:opacity-50" [disabled]="busy()" (click)="close()">Cancelar</button>
-        <button type="submit" form="request-form" class="inline-flex h-11 w-full items-center justify-center rounded-button bg-primary px-4 text-[16px] font-semibold text-white hover:opacity-90 disabled:opacity-50" [disabled]="busy()" [attr.aria-busy]="busy()">{{ busy() ? 'Enviando…' : 'Enviar solicitud' }}</button>
+        <button type="submit" form="request-form" class="inline-flex h-11 w-full items-center justify-center rounded-button bg-primary-strong px-4 text-[16px] font-semibold text-white hover:opacity-90 disabled:opacity-50" [disabled]="busy()" [attr.aria-busy]="busy()">{{ busy() ? 'Enviando…' : 'Enviar solicitud' }}</button>
       </div>
     </edu-dialog>
   `,
@@ -107,7 +108,9 @@ export class RequestJustificationDialogComponent {
     category: new FormControl<string>(REASON_OPTIONS[0], { nonNullable: true }),
     description: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/)] }),
   });
-  protected readonly evidenceError = computed(() => (this.submitted() && this.files().length === 0 ? 'Adjunta al menos un archivo de evidencia (PDF, JPG o PNG).' : null));
+  /** Figma marca la evidencia como obligatoria (modo demo). Con el backend real NO se obliga: solo la exige `JUSTIFICATION_EVIDENCE_REQUIRED`; si el servidor la exige, responde 422 y se muestra. */
+  protected readonly evidenceRequired = inject(APP_ENV).dataSource !== 'http';
+  protected readonly evidenceError = computed(() => (this.evidenceRequired && this.submitted() && this.files().length === 0 ? 'Adjunta al menos un archivo de evidencia (PDF, JPG o PNG).' : null));
 
   constructor() {
     this.form.valueChanges.subscribe(() => this.tick.update((n) => n + 1));
@@ -150,7 +153,7 @@ export class RequestJustificationDialogComponent {
     this.add(Array.from(event.dataTransfer?.files ?? []));
   }
 
-  /** Valida como el backend (tipo, vacío, 10 MiB, 5 archivos) y conserva SOLO metadatos. */
+  /** Valida como el backend (tipo, vacío, 10 MiB, 5 archivos). El `File` se conserva solo en memoria hasta enviarlo (el repositorio HTTP lo sube; el mock solo usa los metadatos). */
   private add(picked: readonly File[]): void {
     const errors: string[] = [];
     const next = [...this.files()];
@@ -160,7 +163,7 @@ export class RequestJustificationDialogComponent {
       else if (f.size <= 0) errors.push(`${f.name}: ${JUSTIFICATION_ERROR_TEXT['empty_evidence']}`);
       else if (f.size > MAX_EVIDENCE_BYTES) errors.push(`${f.name}: ${JUSTIFICATION_ERROR_TEXT['evidence_too_large']}`);
       else if (next.length >= MAX_EVIDENCE_FILES) errors.push(`${f.name}: ${JUSTIFICATION_ERROR_TEXT['too_many_files']}`);
-      else next.push({ original_filename: f.name, mime_type: mime, size_bytes: f.size });
+      else next.push({ original_filename: f.name, mime_type: mime, size_bytes: f.size, file: f });
     }
     this.files.set(next);
     this.fileErrors.set(errors);
@@ -173,7 +176,7 @@ export class RequestJustificationDialogComponent {
     const t = this.target();
     this.submitted.set(true);
     this.tick.update((n) => n + 1);
-    if (!t || this.busy() || this.form.invalid || this.files().length === 0) return;
+    if (!t || this.busy() || this.form.invalid || (this.evidenceRequired && this.files().length === 0)) return;
     this.busy.set(true);
     this.repo.create({ attendance_record_id: t.recordId, reason: composeReason(this.form.controls.category.value, this.form.controls.description.value), evidence: this.files() }).subscribe({
       next: (j) => {

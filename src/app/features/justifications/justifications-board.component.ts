@@ -18,7 +18,8 @@ import { LoadingStateComponent } from '../../shared/components/state/loading-sta
 import { ToastService } from '../../shared/components/toast/toast.service';
 import { DecisionRequest, Justification, JustificationEvidence, JUSTIFICATION_STATUS_LABEL, JustificationStatus } from '../../shared/models/justification.model';
 import { BreakpointService } from '../../shared/services/breakpoint.service';
-import { downloadCsv } from '../../shared/utils/csv';
+import { EvidenceDownloadService } from './evidence-download.service';
+import { JustificationDetailService } from './justification-detail.service';
 import { MONTHS_SHORT, WEEKDAYS_LONG, parseIsoDate, toIsoDate } from '../../shared/utils/date-utils';
 import { timeAgo } from '../../shared/utils/date-format';
 import { loadable } from '../../shared/utils/loadable';
@@ -42,6 +43,7 @@ const DECISION_ERROR: Record<string, string> = {
  */
 @Component({
   selector: 'edu-justifications-board',
+  providers: [JustificationDetailService],
   imports: [AvatarComponent, BadgeComponent, ButtonComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, FieldComponent, IconComponent, LoadingStateComponent, NgTemplateOutlet, ReactiveFormsModule, SearchInputComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -61,7 +63,7 @@ const DECISION_ERROR: Record<string, string> = {
           <section class="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-card-lg lg:min-h-[425px]" aria-label="Solicitudes">
             <div class="inline-flex w-full gap-1 rounded-button bg-neutral-bg p-[3px]" role="tablist" aria-label="Estado de las solicitudes">
               @for (t of tabs(); track t.id) {
-                <button type="button" role="tab" class="h-9 flex-1 rounded-control px-2 text-[12px] font-semibold leading-[normal]" [class]="tab() === t.id ? 'bg-surface text-primary shadow-dot' : 'text-muted hover:text-ink'" [attr.aria-selected]="tab() === t.id" (click)="setTab(t.id)">{{ t.label }} · {{ t.count }}</button>
+                <button type="button" role="tab" class="h-9 flex-1 rounded-control px-2 text-[12px] font-semibold leading-[normal]" [class]="tab() === t.id ? 'bg-surface text-primary-strong shadow-dot' : 'text-muted hover:text-ink'" [attr.aria-selected]="tab() === t.id" (click)="setTab(t.id)">{{ t.label }} · {{ t.count }}</button>
               }
             </div>
             <edu-search-input label="Buscar solicitud" placeholder="Buscar por nombre o matrícula…" [value]="query()" (valueChange)="query.set($event)" />
@@ -117,7 +119,7 @@ const DECISION_ERROR: Record<string, string> = {
             <div class="flex items-center gap-3 rounded-panel border border-border bg-canvas px-3 py-2">
               <span class="flex size-9 shrink-0 items-center justify-center rounded-control bg-danger-bg text-[10px] font-bold text-danger-fg">PDF</span>
               <span class="flex min-w-0 flex-1 flex-col"><span class="truncate text-[12px] font-bold leading-[normal] text-ink">{{ e.original_filename }}</span><span class="text-[11px] leading-[normal] text-muted">PDF · {{ size(e) }} · evidencia simulada</span></span>
-              <button type="button" class="flex size-8 items-center justify-center rounded-full border border-border bg-surface text-ink hover:bg-canvas" [attr.aria-label]="'Descargar ' + e.original_filename" (click)="downloadEvidence(e)"><edu-icon [name]="icons.download" [size]="16" /></button>
+              <button type="button" class="flex size-8 items-center justify-center rounded-full border border-border bg-surface text-ink hover:bg-canvas" [attr.aria-label]="'Descargar ' + e.original_filename" (click)="downloadEvidence(j, e)"><edu-icon [name]="icons.download" [size]="16" /></button>
             </div>
           } @empty { <p class="m-0 rounded-panel border border-dashed border-border px-3 py-3 text-[12px] text-muted">Sin documentos adjuntos.</p> }
         </div>
@@ -165,6 +167,8 @@ export class JustificationsBoardComponent {
 
   private readonly repo = inject(JUSTIFICATION_REPOSITORY);
   private readonly toast = inject(ToastService);
+  private readonly evidence = inject(EvidenceDownloadService);
+  private readonly details = inject(JustificationDetailService);
   protected readonly desktop = inject(BreakpointService).isDesktop;
 
   protected readonly icons = { back: LucideChevronLeft, alert: LucideCircleAlert, download: LucideDownload, file: LucideFileText, x: LucideX, arrow: LucideArrowRight };
@@ -201,8 +205,15 @@ export class JustificationsBoardComponent {
     const q = this.query().trim().toLowerCase();
     return this.byTab()[this.tab()].filter((j) => !q || this.name(j).toLowerCase().includes(q) || j.student.institutional_number.includes(q));
   });
-  protected readonly selected = computed(() => this.list().find((j) => j.id === this.selectedId()) ?? this.list()[0] ?? null);
-  protected readonly sheetItem = computed(() => this.all().find((j) => j.id === this.sheetId()) ?? null);
+  /** La solicitud elegida con su detalle completo (evidencias y revisiones) cuando ya se cargó; si no, el resumen. */
+  protected readonly selected = computed(() => {
+    const j = this.list().find((x) => x.id === this.selectedId()) ?? this.list()[0] ?? null;
+    return j ? this.details.merge(j) : null;
+  });
+  protected readonly sheetItem = computed(() => {
+    const j = this.all().find((x) => x.id === this.sheetId()) ?? null;
+    return j ? this.details.merge(j) : null;
+  });
   protected readonly approveMessage = computed(() => {
     const j = this.approving();
     if (!j) return '';
@@ -213,6 +224,16 @@ export class JustificationsBoardComponent {
   protected readonly rejectError = computed(() => (this.submittedReject() && !this.commentValue().trim() ? 'Escribe el motivo del rechazo.' : null));
 
   constructor() {
+    // Detalle bajo demanda: solo de la solicitud visible (desktop: la elegida; móvil: la de la hoja inferior).
+    effect(() => {
+      const id = this.sheetOpen() ? this.sheetItem()?.id : this.desktop() ? this.selected()?.id : undefined;
+      if (id) untracked(() => this.details.ensure(id));
+    });
+    // Un nuevo listado (tras aprobar/rechazar o recargar) invalida lo cargado para no mostrar revisiones obsoletas.
+    effect(() => {
+      this.data.value();
+      untracked(() => this.details.invalidate());
+    });
     this.rejectForm.controls.comment.valueChanges.subscribe((v) => this.commentValue.set(v));
     effect(() => {
       if (this.rejecting()) {
@@ -266,10 +287,9 @@ export class JustificationsBoardComponent {
     this.sheetOpen.set(true);
   }
 
-  /** Genera un archivo de texto de EJEMPLO (la evidencia real vendría de `GET …/evidence/{id}` con `fetch` y token). */
-  protected downloadEvidence(e: JustificationEvidence): void {
-    downloadCsv(`${e.original_filename}.txt`, [['EVIDENCIA SIMULADA'], ['Este archivo es un marcador de demostración; no contiene un documento real.']]);
-    this.toast.info('Evidencia simulada', 'Se descargó un archivo de ejemplo.');
+  /** Descarga autorizada de la evidencia vía API (en demo, un marcador de texto). */
+  protected downloadEvidence(j: Justification, e: JustificationEvidence): void {
+    this.evidence.download(j.id, e);
   }
 
   protected askApprove(j: Justification): void {

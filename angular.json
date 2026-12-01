@@ -26,7 +26,8 @@
             ],
             "styles": [
               "src/styles.css"
-            ]
+            ],
+            "allowedCommonJsDependencies": ["jsqr"]
           },
           "configurations": {
             "production": {
@@ -56,6 +57,17 @@
                 {
                   "replace": "src/app/core/mock/mock-wiring.ts",
                   "with": "src/app/core/mock/mock-wiring.enabled.ts"
+                }
+              ]
+            },
+            "local": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.local.ts"
                 }
               ]
             },
@@ -98,6 +110,10 @@
             },
             "development": {
               "buildTarget": "edutrak:build:development"
+            },
+            "local": {
+              "buildTarget": "edutrak:build:local",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

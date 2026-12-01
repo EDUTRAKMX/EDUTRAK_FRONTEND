@@ -1,3 +1,4 @@
+import { APP_ENV } from '../../../core/config/app-config';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideChevronDown, LucideChevronLeft, LucideDownload, LucideInfo } from '../../../shared/icons/lucide-icons';
@@ -62,7 +63,7 @@ const SAVE_ERROR: Record<string, string> = {
               <span class="rounded-full bg-info-bg px-2 py-[3px] text-[10px] font-bold uppercase leading-[normal] text-info-fg">{{ t.students.length }} alumnos</span>
             </div>
           </div>
-          @if (editable()) { <button type="button" class="hidden h-10 shrink-0 items-center rounded-button bg-primary px-4 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-50 lg:inline-flex" [disabled]="!canSave()" (click)="save()">Guardar cambios{{ dirtyCount() ? ' (' + dirtyCount() + ')' : '' }}</button> }
+          @if (editable()) { <button type="button" class="hidden h-10 shrink-0 items-center rounded-button bg-primary-strong px-4 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-50 lg:inline-flex" [disabled]="!canSave()" (click)="save()">Guardar cambios{{ dirtyCount() ? ' (' + dirtyCount() + ')' : '' }}</button> }
         </header>
 
         <aside class="flex gap-3 rounded-card border border-border bg-surface px-4 py-3 shadow-card" role="note">
@@ -75,7 +76,7 @@ const SAVE_ERROR: Record<string, string> = {
             <edu-search-input class="min-w-0 flex-1 lg:max-w-[360px]" label="Buscar alumno" placeholder="Buscar por matrícula o nombre…" [value]="query()" (valueChange)="setQuery($event)" />
             <div class="flex gap-2">
               <button type="button" class="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-button border border-border bg-surface px-4 text-[13px] font-semibold text-ink hover:bg-canvas lg:flex-none" (click)="download()"><edu-icon [name]="icons.download" [size]="16" /> Descargar lista</button>
-              @if (editable()) { <button type="button" class="h-10 flex-1 rounded-button bg-primary px-4 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-50 lg:hidden" [disabled]="!canSave()" (click)="save()">Guardar cambios{{ dirtyCount() ? ' (' + dirtyCount() + ')' : '' }}</button> }
+              @if (editable()) { <button type="button" class="h-10 flex-1 rounded-button bg-primary-strong px-4 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-50 lg:hidden" [disabled]="!canSave()" (click)="save()">Guardar cambios{{ dirtyCount() ? ' (' + dirtyCount() + ')' : '' }}</button> }
             </div>
           </div>
 
@@ -117,10 +118,10 @@ const SAVE_ERROR: Record<string, string> = {
                     }
                     <div role="cell" class="flex flex-col items-center gap-[2px] lg:justify-center lg:pt-2">
                       <span class="text-[10px] font-semibold uppercase leading-[normal] text-muted lg:hidden">Prom.</span>
-                      <span class="text-[14px] font-bold leading-[normal] text-ink" [attr.title]="'Indicador simulado'">{{ r.average === null ? '—' : r.average }}</span>
+                      <span class="text-[14px] font-bold leading-[normal] text-ink" [attr.title]="'Indicador simulado'">{{ derived && r.average !== null ? r.average : '—' }}</span>
                     </div>
                   </div>
-                  <span role="cell" class="hidden pt-2 lg:inline"><edu-badge [tone]="tone[r.estado]">{{ r.estado }}</edu-badge></span>
+                  <span role="cell" class="hidden pt-2 lg:inline">@if (derived) { <edu-badge [tone]="tone[r.estado]">{{ r.estado }}</edu-badge> } @else { <span class="text-muted" title="Sin definición institucional">—</span> }</span>
                   <span role="cell" class="hidden justify-end pt-1 lg:flex"><button type="button" class="flex size-8 items-center justify-center rounded-full text-ink hover:bg-canvas" [attr.aria-expanded]="expanded() === r.id" [attr.aria-label]="'Detalle de ' + r.name" (click)="toggle(r.id)"><edu-icon [name]="icons.chevron" [size]="18" [class]="expanded() === r.id ? 'rotate-180' : ''" /></button></span>
                   @if (expanded() === r.id) {
                     <p class="m-0 rounded-panel bg-canvas px-3 py-2 text-[12px] leading-5 text-muted lg:col-span-full">
@@ -131,7 +132,7 @@ const SAVE_ERROR: Record<string, string> = {
               }
             </div>
             <edu-pagination class="border-t border-border" noun="alumnos" [total]="filtered().length" [shown]="paged().length" [(page)]="page" [(pageSize)]="pageSize" />
-            <p class="m-0 text-[11px] leading-4 text-muted">Promedio y estado son indicadores simulados: el backend solo define la categoría por unidad (NA, SA, DE, AU).</p>
+            <p class="m-0 text-[11px] leading-4 text-muted">@if (derived) { Promedio y estado son indicadores simulados: el backend solo define la categoría por unidad (NA, SA, DE, AU). } @else { El promedio y el estado no están definidos institucionalmente: solo se muestra la categoría por unidad (NA, SA, DE, AU) que calcula el backend. }</p>
           }
         </section>
       </div>
@@ -162,6 +163,8 @@ export class GradesDetailPage {
   protected readonly pageSize = signal(10);
   protected readonly expanded = signal<string | null>(null);
 
+  /** Promedio/estado derivados en el navegador: solo en la demostración. */
+  protected readonly derived = inject(APP_ENV).dataSource !== 'http';
   protected readonly editable = computed(() => this.card()?.termActive ?? true);
   protected readonly unit = computed(() => (this.table() ? unitInCapture(this.table() as AssignmentGradeTable) : null));
   protected readonly rows = computed<RowVm[]>(() => (this.table() ? buildRows(this.table() as AssignmentGradeTable, this.edits()) : []));
@@ -263,9 +266,10 @@ export class GradesDetailPage {
   protected download(): void {
     const t = this.table();
     if (!t) return;
+    const extra = this.derived ? ['Promedio (simulado)', 'Estado (simulado)'] : [];
     const rows = [
-      ['Matrícula', 'Nombre', ...t.units.map((u) => `U${u.unit_number}`), 'Promedio (simulado)', 'Estado (simulado)'],
-      ...this.filtered().map((r) => [r.number, r.name, ...r.cells.map((c) => (c.value === null ? '' : String(c.value))), r.average === null ? '' : String(r.average), r.estado]),
+      ['Matrícula', 'Nombre', ...t.units.map((u) => `U${u.unit_number}`), ...extra],
+      ...this.filtered().map((r) => [r.number, r.name, ...r.cells.map((c) => (c.value === null ? '' : String(c.value))), ...(this.derived ? [r.average === null ? '' : String(r.average), r.estado] : [])]),
     ];
     downloadCsv(`calificaciones-${t.group_code}.csv`, rows);
     this.toast.info('Lista descargada', `Se exportaron ${this.filtered().length} alumnos.`);

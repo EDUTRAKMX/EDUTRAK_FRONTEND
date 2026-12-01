@@ -18,7 +18,7 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
         <div class="flex items-center gap-2">
           <span class="size-10 shrink-0 rounded-button bg-secondary"></span>
           <div class="flex flex-col">
-            <span class="text-[20px] font-semibold leading-6 tracking-[-0.3125px] text-primary">EDUTRAK</span>
+            <span class="text-[20px] font-semibold leading-6 tracking-[-0.3125px] text-primary-strong">EDUTRAK</span>
             <span class="text-[11px] font-light leading-[normal] text-secondary">Universidad Tecnológica de Torreón</span>
           </div>
         </div>
@@ -45,7 +45,7 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
           <div class="flex items-center gap-2 lg:hidden">
             <span class="size-8 shrink-0 rounded-button bg-secondary" aria-hidden="true"></span>
             <div class="flex flex-col">
-              <span class="text-[16px] font-semibold leading-[18px] tracking-[-0.3125px] text-primary">EDUTRAK</span>
+              <span class="text-[16px] font-semibold leading-[18px] tracking-[-0.3125px] text-primary-strong">EDUTRAK</span>
               <span class="text-[9px] font-light leading-[normal] text-secondary">Universidad Tecnológica de Torreón</span>
             </div>
           </div>

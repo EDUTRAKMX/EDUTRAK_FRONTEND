@@ -60,7 +60,7 @@ const JUSTIFICATION_TONE: Record<JustificationStatus, Tone> = { PENDING_TUTOR: '
 
         <nav class="-mx-4 flex gap-5 overflow-x-auto border-b border-border px-4 lg:mx-0 lg:px-0" role="tablist" aria-label="Secciones del alumno">
           @for (t of tabs; track t.id) {
-            <button type="button" role="tab" class="shrink-0 border-b-2 pb-2 text-[14px] leading-[normal]" [class]="tab() === t.id ? 'border-primary font-semibold text-primary' : 'border-transparent text-muted hover:text-ink'" [attr.aria-selected]="tab() === t.id" (click)="setTab(t.id)">{{ t.label }}</button>
+            <button type="button" role="tab" class="shrink-0 border-b-2 pb-2 text-[14px] leading-[normal]" [class]="tab() === t.id ? 'border-primary font-semibold text-primary-strong' : 'border-transparent text-muted hover:text-ink'" [attr.aria-selected]="tab() === t.id" (click)="setTab(t.id)">{{ t.label }}</button>
           }
         </nav>
 
@@ -105,7 +105,7 @@ const JUSTIFICATION_TONE: Record<JustificationStatus, Tone> = { PENDING_TUTOR: '
                 <ul class="m-0 flex list-none flex-col gap-1 p-0">
                   @for (a of openAlerts().slice(2, 5); track a.id) { <li><ng-container *ngTemplateOutlet="alertRow; context: { $implicit: a }" /></li> }
                 </ul>
-                @if (openAlerts().length > 5) { <button type="button" class="self-start text-[13px] font-semibold text-primary hover:underline" (click)="setTab('alertas')">Ver las {{ openAlerts().length }} alertas</button> }
+                @if (openAlerts().length > 5) { <button type="button" class="self-start text-[13px] font-semibold text-primary-strong hover:underline" (click)="setTab('alertas')">Ver las {{ openAlerts().length }} alertas</button> }
               </section>
             }
           }
@@ -153,7 +153,7 @@ const JUSTIFICATION_TONE: Record<JustificationStatus, Tone> = { PENDING_TUTOR: '
                   <p class="m-0 text-[12px] leading-5 text-ink">{{ j.reason }}</p>
                 </div>
               } @empty { <edu-empty-state title="Sin solicitudes" description="El alumno no tiene solicitudes de justificación." /> }
-              <a routerLink="/tutor/justificantes" class="self-start text-[13px] font-semibold text-primary hover:underline">Ir a Justificantes</a>
+              <a routerLink="/tutor/justificantes" class="self-start text-[13px] font-semibold text-primary-strong hover:underline">Ir a Justificantes</a>
             </section>
           }
           @case ('alertas') {
@@ -170,7 +170,7 @@ const JUSTIFICATION_TONE: Record<JustificationStatus, Tone> = { PENDING_TUTOR: '
             <section class="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface px-[21px] py-[17px] shadow-card" aria-label="Historial de seguimientos">
               <div class="flex items-center justify-between gap-3">
                 <h2 class="m-0 text-[18px] font-bold tracking-[0.72px] text-ink">Historial</h2>
-                @if (canWrite()) { <a routerLink="/tutor/seguimientos" [queryParams]="{ alumno: studentId(), grupo: ov.enrollment.group.id }" class="inline-flex h-9 items-center rounded-button bg-primary px-4 text-[13px] font-semibold text-white hover:opacity-90">Registrar seguimiento</a> }
+                @if (canWrite()) { <a routerLink="/tutor/seguimientos" [queryParams]="{ alumno: studentId(), grupo: ov.enrollment.group.id }" class="inline-flex h-9 items-center rounded-button bg-primary-strong px-4 text-[13px] font-semibold text-white hover:opacity-90">Registrar seguimiento</a> }
               </div>
               <p class="m-0 text-[11px] text-muted">Los seguimientos no se editan ni se eliminan: cada intervención es un registro nuevo.</p>
               @for (f of followUps(); track f.id) {

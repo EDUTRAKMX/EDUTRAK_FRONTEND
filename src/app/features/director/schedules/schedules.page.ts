@@ -97,7 +97,7 @@ const ALL = 'ALL';
                   <div class="relative z-10 flex items-center justify-between gap-3">
                     <div class="flex min-w-0 flex-col"><span class="text-[11px] leading-[normal] text-muted">Tutor</span><span class="text-[13px] font-bold uppercase leading-[normal] text-warning-fg">Sin asignar tutor</span></div>
                     @if (g.termStatus !== 'closed') {
-                      <button type="button" class="inline-flex h-8 items-center gap-1 rounded-control bg-primary px-3 text-[11px] font-bold uppercase text-white hover:opacity-90" (click)="assigning.set(g)"><edu-icon [name]="icons.assign" [size]="14" /> Asignar</button>
+                      <button type="button" class="inline-flex h-8 items-center gap-1 rounded-control bg-primary-strong px-3 text-[11px] font-bold uppercase text-white hover:opacity-90" (click)="assigning.set(g)"><edu-icon [name]="icons.assign" [size]="14" /> Asignar</button>
                     }
                   </div>
                 }
