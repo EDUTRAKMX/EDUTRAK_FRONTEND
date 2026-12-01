@@ -141,10 +141,10 @@ interface Vm {
                   >
                     <button type="button" class="flex flex-col items-start gap-[2px] text-left" [attr.aria-pressed]="selected() === a.id" (click)="select(a.id)">
                       <span class="text-[13px] font-bold leading-[normal]">{{ a.subject_name }}</span>
-                      <span class="text-[11px] leading-[normal] opacity-80">{{ a.teacher_name }}</span>
+                      <span class="text-[11px] leading-[normal]">{{ a.teacher_name }}</span>
                     </button>
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-[11px] leading-[normal] opacity-80">{{ placed(a.id) }} colocadas</span>
+                      <span class="text-[11px] leading-[normal]">{{ placed(a.id) }} colocadas</span>
                       <edu-stepper class="w-[156px] !h-8" [label]="'duración de sesión de ' + a.subject_name" [display]="sessionLabel(a.id)" [canDecrease]="modules(a.id) > 1" [canIncrease]="modules(a.id) < 4" (decrease)="setModules(a.id, -1)" (increase)="setModules(a.id, 1)" />
                     </div>
                   </div>
@@ -182,7 +182,7 @@ interface Vm {
                   @for (s of slotsOf(day + 1); track s.id) {
                     <div data-block class="z-[2] flex min-h-0 flex-col gap-[1px] overflow-hidden rounded-control border px-2 py-1" [class]="paletteFor(s)" [style.grid-row]="slotRow(s)" [attr.title]="s.subject_name + ' · ' + s.teacher_name + ' · ' + range(s)">
                       <span class="truncate text-[10px] font-bold leading-[normal]">{{ s.subject_name }}</span>
-                      <span class="truncate text-[9px] leading-[normal] opacity-80">{{ s.teacher_name }}</span>
+                      <span class="truncate text-[9px] leading-[normal]">{{ s.teacher_name }}</span>
                       <span class="mt-auto text-[9px] font-semibold leading-[normal]">{{ range(s) }}</span>
                     </div>
                   }

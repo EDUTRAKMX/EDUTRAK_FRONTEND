@@ -35,6 +35,24 @@ import { loginErrorMessage } from '../auth-messages';
             Tu sesión expiró. Inicia sesión de nuevo para continuar.
           </p>
         }
+        @if (reason() === 'logout-sin-confirmar') {
+          <p class="m-0 flex items-start gap-2 rounded-panel bg-info-bg px-4 py-3 text-[13px] leading-5 text-info-fg" role="status">
+            <edu-icon [name]="infoIcon" [size]="18" class="mt-px" />
+            Cerraste sesión en este equipo, pero no pudimos confirmar el cierre en el servidor (sin conexión). Si usas un equipo compartido, vuelve a cerrar sesión cuando haya conexión.
+          </p>
+        }
+        @if (reason() === 'cerrada-en-otra-pestana') {
+          <p class="m-0 flex items-start gap-2 rounded-panel bg-info-bg px-4 py-3 text-[13px] leading-5 text-info-fg" role="status">
+            <edu-icon [name]="infoIcon" [size]="18" class="mt-px" />
+            Cerraste sesión en otra pestaña.
+          </p>
+        }
+        @if (restoreUnavailable()) {
+          <p class="m-0 flex items-start gap-2 rounded-panel bg-info-bg px-4 py-3 text-[13px] leading-5 text-info-fg" role="status">
+            <edu-icon [name]="infoIcon" [size]="18" class="mt-px" />
+            No se pudo comprobar si tienes una sesión abierta (sin conexión con el servidor). Inicia sesión cuando haya conexión.
+          </p>
+        }
         @if (serverError(); as message) {
           <p class="m-0 flex items-start gap-2 rounded-panel bg-danger-bg px-4 py-3 text-[13px] leading-5 text-danger-fg" role="alert">
             <edu-icon [name]="alertIcon" [size]="18" class="mt-px" />
@@ -117,6 +135,7 @@ export class LoginPage {
   readonly motivo = input<string | undefined>();
 
   private readonly auth = inject(AuthService);
+  protected readonly restoreUnavailable = this.auth.restoreUnavailable;
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);

@@ -19,6 +19,8 @@ export interface JustificationRepository {
   getById(id: string): Observable<Justification>;
   teacherDecision(id: string, request: DecisionRequest): Observable<Justification>;
   tutorDecision(id: string, request: DecisionRequest): Observable<Justification>;
+  /** `GET /api/justifications/{id}/evidence/{evidenceId}`: archivo privado (se reautoriza en cada llamada). Mock: marcador de texto. */
+  downloadEvidence(justificationId: string, evidenceId: string): Observable<Blob>;
 }
 
 export const JUSTIFICATION_REPOSITORY = new InjectionToken<JustificationRepository>('JUSTIFICATION_REPOSITORY');

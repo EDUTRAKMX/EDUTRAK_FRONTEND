@@ -23,6 +23,8 @@ import { DAY_LONG, fromMinutes, toMinutes } from '../../shared/utils/schedule-ut
  */
 @Component({
   selector: 'edu-schedule-view',
+  // `role="student"` es un input de datos, no un rol ARIA: no debe quedar como atributo del elemento (axe: aria-roles).
+  host: { '[attr.role]': 'null' },
   imports: [EmptyStateComponent, IconComponent, LoadingStateComponent, PageHeaderComponent, WeekCalendarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -87,14 +89,15 @@ export class ScheduleViewComponent {
     forkJoin({ assignments: this.groups.listAllAssignments(), allGroups: this.groups.list(), slots: this.schedules.list(), terms: this.terms.list() }),
   );
 
-  private readonly activeTerm = computed(() => this.data.value()?.terms.find((t) => t.status === 'active') ?? null);
-  protected readonly termLabel = computed(() => (this.activeTerm() ? compactTermName(this.activeTerm()!.name) : ''));
+  /** Varios periodos activos posibles: el horario incluye los de TODOS; la etiqueta muestra el más reciente (o cuántos hay). */
+  private readonly activeTerms = computed(() => (this.data.value()?.terms ?? []).filter((t) => t.status === 'active'));
+  protected readonly termLabel = computed(() => (this.activeTerms().length > 1 ? `${this.activeTerms().length} periodos activos` : this.activeTerms()[0] ? compactTermName(this.activeTerms()[0].name) : ''));
 
   /** Franjas del periodo activo con color estable por materia. */
   protected readonly slots = computed<CalendarSlot[]>(() => {
     const d = this.data.value();
     if (!d) return [];
-    const activeGroups = new Set(d.allGroups.filter((g) => g.academic_term_id === this.activeTerm()?.id).map((g) => g.id));
+    const activeGroups = new Set(d.allGroups.filter((g) => this.activeTerms().some((t) => t.id === g.academic_term_id)).map((g) => g.id));
     const mine = d.assignments.filter((a) => activeGroups.has(a.group_id));
     const color = new Map(mine.map((a, i) => [a.id, i]));
     return d.slots

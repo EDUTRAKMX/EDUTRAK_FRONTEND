@@ -16,6 +16,9 @@
   /* Marca */
   --color-primary: #029a7b;
   --color-primary-light: #6cc8b4;
+  /* Variante ACCESIBLE del verde de marca (WCAG AA 4.5:1 sobre blanco, canvas y success-bg; 5.30:1 con texto blanco encima).
+     --color-primary (#029a7b, 3.55:1) se conserva para rellenos grandes, bordes e iconos; el texto pequeño y los botones usan esta. */
+  --color-primary-strong: #027a61;
   --color-secondary: #8a2d40;
 
   /* Neutros */
@@ -46,7 +49,8 @@
   /* Relleno ámbar de las barras de asistencia baja (Figma Director · Inicio 66:3, estimado de la captura) */
   --color-progress-warning: #e0a82e;
   --color-period-bg: rgb(32 138 99 / 0.12);
-  --color-period-fg: #208a63;
+  /* Antes #208a63 (3.71:1 sobre el fondo del periodo); ahora 5.56:1. */
+  --color-period-fg: #1a6b4c;
 
   /* Radios (Figma: Rounded Medium = 6) */
   --radius-control: 6px;

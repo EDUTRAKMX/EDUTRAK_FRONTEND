@@ -47,7 +47,7 @@ const STATUSES: readonly AttendanceStatus[] = ['PRESENT', 'LATE', 'ABSENT', 'JUS
   template: `
     <div class="flex flex-col gap-4 lg:gap-5">
       <edu-page-header title="Mi asistencia">
-        <button slot="action" type="button" class="inline-flex h-10 items-center justify-center gap-2 rounded-button bg-primary px-4 text-[13px] font-semibold text-white hover:opacity-90" (click)="checkInOpen.set(true)"><edu-icon [name]="icons.qr" [size]="16" /> Registrar asistencia</button>
+        <button slot="action" type="button" class="inline-flex h-10 items-center justify-center gap-2 rounded-button bg-primary-strong px-4 text-[13px] font-semibold text-white hover:opacity-90" (click)="checkInOpen.set(true)"><edu-icon [name]="icons.qr" [size]="16" /> Registrar asistencia</button>
       </edu-page-header>
 
       @if (data.loading() && !data.value()) {
@@ -83,9 +83,9 @@ const STATUSES: readonly AttendanceStatus[] = ['PRESENT', 'LATE', 'ABSENT', 'JUS
                   <span role="cell" class="text-[13px] text-ink"><span class="block text-[10px] font-semibold uppercase tracking-[0.5px] text-muted lg:hidden">Materia</span>{{ r.subject }}</span>
                   <span role="cell" class="hidden lg:inline"><edu-badge [tone]="view(r.status).tone"><edu-icon [name]="view(r.status).icon" [size]="11" class="mr-1" />{{ view(r.status).label }}</edu-badge></span>
                   <span role="cell" class="flex flex-wrap items-center gap-3 lg:justify-center">
-                    <button type="button" class="text-[12px] font-semibold text-primary hover:underline" [attr.aria-label]="'Ver registro del ' + short(r.session_date) + ' de ' + r.subject" (click)="viewRecord(r)">Ver</button>
-                    @if (requestOf(r.id); as q) { <button type="button" class="text-[12px] font-semibold text-primary hover:underline" [attr.aria-label]="'Ver solicitud de la falta del ' + short(r.session_date) + ' en ' + r.subject" (click)="viewRequest(q)">Ver solicitud</button> }
-                    @if (r.status === 'ABSENT' && canRequest(r.id)) { <button type="button" class="text-[12px] font-semibold text-primary hover:underline" [attr.aria-label]="'Solicitar justificante de la falta del ' + short(r.session_date) + ' en ' + r.subject" (click)="askRequest(r)">Solicitar justificante</button> }
+                    <button type="button" class="text-[12px] font-semibold text-primary-strong hover:underline" [attr.aria-label]="'Ver registro del ' + short(r.session_date) + ' de ' + r.subject" (click)="viewRecord(r)">Ver</button>
+                    @if (requestOf(r.id); as q) { <button type="button" class="text-[12px] font-semibold text-primary-strong hover:underline" [attr.aria-label]="'Ver solicitud de la falta del ' + short(r.session_date) + ' en ' + r.subject" (click)="viewRequest(q)">Ver solicitud</button> }
+                    @if (r.status === 'ABSENT' && canRequest(r.id)) { <button type="button" class="text-[12px] font-semibold text-primary-strong hover:underline" [attr.aria-label]="'Solicitar justificante de la falta del ' + short(r.session_date) + ' en ' + r.subject" (click)="askRequest(r)">Solicitar justificante</button> }
                   </span>
                 </div>
               }

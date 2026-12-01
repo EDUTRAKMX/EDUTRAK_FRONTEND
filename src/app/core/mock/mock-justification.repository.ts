@@ -88,6 +88,11 @@ export class MockJustificationRepository implements JustificationRepository {
     });
   }
 
+  /** DEMO: marcador de texto; jamás un documento real. */
+  downloadEvidence(): Observable<Blob> {
+    return mockCall(() => new Blob(['EVIDENCIA DEMO. Este archivo es un marcador de demostración; no contiene el documento original.'], { type: 'text/plain' }));
+  }
+
   teacherDecision(id: string, request: DecisionRequest): Observable<Justification> {
     return mockCall(() => {
       const j = this.find(id);

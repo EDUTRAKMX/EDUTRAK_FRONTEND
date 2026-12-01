@@ -12,8 +12,8 @@ export interface AuthResult {
   readonly access_token: string;
   /** Instante RFC 3339 UTC. */
   readonly access_expires_at: string;
-  readonly refresh_token: string;
-  readonly refresh_expires_at: string;
+  /** Fin ABSOLUTO del inicio de sesión (RFC 3339 UTC); refrescar no lo mueve. El refresh token NO viaja aquí: es una cookie HttpOnly. */
+  readonly session_expires_at: string;
   readonly user: User;
 }
 

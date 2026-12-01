@@ -25,29 +25,41 @@ function mock<T extends object>(key: MockRepositoryKey): () => T {
     const injector = inject(Injector);
     const load = MOCK_WIRING.repositories[key];
     if (inject(APP_ENV).dataSource === 'mock' && load) return lazyRepository(injector, load as () => Promise<new () => T>);
-    throw new Error('Repositorios HTTP aún no implementados: este build no incluye repositorios simulados.');
+    throw new Error('Este build no incluye repositorios simulados: configura dataSource=http.');
   };
 }
 
 /**
- * Registra los repositorios según `environment.dataSource`.
- * Para conectar el backend: sustituir el `throw` de `mock` por la implementación HTTP de cada token.
+ * Repositorio REAL (API Go + PostgreSQL), importado de forma diferida. Con `dataSource: 'http'` es la ÚNICA fuente: una respuesta
+ * fallida se propaga como `ApiError`; jamás se sustituye por datos simulados.
+ */
+function http<T extends object>(load: () => Promise<new () => T>): () => T {
+  return () => lazyRepository(inject(Injector), load);
+}
+
+/** Elige la implementación según `environment.dataSource`. */
+function source<T extends object>(key: MockRepositoryKey, load: () => Promise<new () => T>): () => T {
+  return () => (inject(APP_ENV).dataSource === 'http' ? http(load)() : mock<T>(key)());
+}
+
+/**
+ * Registra los repositorios según `environment.dataSource` (`http` = API Go real; `mock` = demostración).
  * Las pantallas nunca importan una implementación concreta, solo los tokens. Todas las implementaciones mock
  * comparten una única `MockDatabase`.
  */
 export function provideDataSources(): EnvironmentProviders {
   const providers: Provider[] = [
-    { provide: TERM_REPOSITORY, useFactory: mock('terms') },
-    { provide: GROUP_REPOSITORY, useFactory: mock('groups') },
-    { provide: SCHEDULE_REPOSITORY, useFactory: mock('schedules') },
-    { provide: CATALOG_REPOSITORY, useFactory: mock('catalog') },
-    { provide: DIRECTORY_REPOSITORY, useFactory: mock('directory') },
-    { provide: ANALYTICS_REPOSITORY, useFactory: mock('analytics') },
-    { provide: ATTENDANCE_REPOSITORY, useFactory: mock('attendance') },
-    { provide: GRADES_REPOSITORY, useFactory: mock('grades') },
-    { provide: JUSTIFICATION_REPOSITORY, useFactory: mock('justifications') },
-    { provide: TUTORING_REPOSITORY, useFactory: mock('tutoring') },
-    { provide: STUDENT_ATTENDANCE_REPOSITORY, useFactory: mock('studentAttendance') },
+    { provide: TERM_REPOSITORY, useFactory: source('terms', () => import('../http/repositories/academic.http').then((m) => m.HttpTermRepository)) },
+    { provide: GROUP_REPOSITORY, useFactory: source('groups', () => import('../http/repositories/academic.http').then((m) => m.HttpGroupRepository)) },
+    { provide: SCHEDULE_REPOSITORY, useFactory: source('schedules', () => import('../http/repositories/academic.http').then((m) => m.HttpScheduleRepository)) },
+    { provide: CATALOG_REPOSITORY, useFactory: source('catalog', () => import('../http/repositories/academic.http').then((m) => m.HttpCatalogRepository)) },
+    { provide: DIRECTORY_REPOSITORY, useFactory: source('directory', () => import('../http/repositories/academic.http').then((m) => m.HttpDirectoryRepository)) },
+    { provide: ANALYTICS_REPOSITORY, useFactory: source('analytics', () => import('../http/repositories/tutoring-analytics.http').then((m) => m.HttpAnalyticsRepository)) },
+    { provide: ATTENDANCE_REPOSITORY, useFactory: source('attendance', () => import('../http/repositories/attendance.http').then((m) => m.HttpAttendanceRepository)) },
+    { provide: GRADES_REPOSITORY, useFactory: source('grades', () => import('../http/repositories/grades.http').then((m) => m.HttpGradesRepository)) },
+    { provide: JUSTIFICATION_REPOSITORY, useFactory: source('justifications', () => import('../http/repositories/justifications.http').then((m) => m.HttpJustificationRepository)) },
+    { provide: TUTORING_REPOSITORY, useFactory: source('tutoring', () => import('../http/repositories/tutoring-analytics.http').then((m) => m.HttpTutoringRepository)) },
+    { provide: STUDENT_ATTENDANCE_REPOSITORY, useFactory: source('studentAttendance', () => import('../http/repositories/attendance.http').then((m) => m.HttpStudentAttendanceRepository)) },
   ];
   // Herramientas DEMO (check-in simulado y NFC; sin endpoint): solo se registran si el build incluye los mocks. En una ejecución
   // real el token no existe y las pantallas ocultan esas herramientas (`inject(..., { optional: true })`).

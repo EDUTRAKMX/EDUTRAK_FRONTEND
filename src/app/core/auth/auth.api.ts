@@ -36,8 +36,8 @@ export interface SessionHint {
 export interface AuthApi {
   /** POST /api/auth/login. Errores: 401 `invalid_credentials`, 429 `rate_limited`. */
   login(request: LoginRequest): Observable<AuthResult>;
-  /** POST /api/auth/refresh. El refresh token es de un solo uso: la respuesta trae un par nuevo. */
-  refresh(refreshToken: string): Observable<AuthResult>;
+  /** POST /api/auth/refresh. El refresh token (cookie HttpOnly) es de un solo uso: la respuesta trae un access token nuevo. */
+  refresh(): Observable<AuthResult>;
   /** POST /api/auth/logout. */
   logout(): Observable<void>;
   /** GET /api/auth/me. */
@@ -45,10 +45,12 @@ export interface AuthApi {
   /** PATCH /api/auth/password. Errores: 401 `invalid_credentials`, 422 `weak_password` | `same_password`. */
   changePassword(request: ChangePasswordRequest): Observable<void>;
   /**
-   * Restaura una sesión tras recargar la página. Solo tiene sentido en la demo (el backend real no
-   * persiste tokens en el navegador): una implementación HTTP puede devolver siempre `null`.
+   * Restaura una sesión tras recargar la página con la pista demo (solo mock). La implementación HTTP no la usa:
+   * `restoresFromCookie` indica que la restauración es un `refresh()` con la cookie.
    */
   restore(hint: SessionHint): Observable<AuthResult | null>;
+  /** true = la sesión se recupera con `refresh()` (cookie HttpOnly); false = pista demo + `restore`. */
+  readonly restoresFromCookie: boolean;
 }
 
 export const AUTH_API = new InjectionToken<AuthApi>('AUTH_API');

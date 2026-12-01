@@ -4,17 +4,16 @@ import { UiRole } from './role.model';
 import { primaryUiRole, uiRolesOf } from './role-routing';
 
 /**
- * Sesión en memoria. Los tokens viven SOLO aquí (nunca en localStorage/sessionStorage);
- * recargar la página los pierde, igual que haría el cliente real con el refresh token en memoria.
+ * Sesión en memoria. El access token vive SOLO aquí (nunca en localStorage/sessionStorage/IndexedDB); recargar la página lo
+ * pierde y la sesión se restaura con el refresh (cookie HttpOnly que Angular no puede leer). El refresh token no existe en JS.
  */
 export interface Session {
   readonly user: User;
   readonly accessToken: string;
-  readonly refreshToken: string;
   /** Epoch ms. */
   readonly accessExpiresAt: number;
-  /** Epoch ms. Fin de la vida máxima de la sesión. */
-  readonly refreshExpiresAt: number;
+  /** Epoch ms. Fin ABSOLUTO del inicio de sesión (`session_expires_at`): puede ser anterior al fin del access token. */
+  readonly sessionExpiresAt: number;
 }
 
 /** Estado de sesión (Signals). La lógica de login/logout/expiración está en `AuthService`. */

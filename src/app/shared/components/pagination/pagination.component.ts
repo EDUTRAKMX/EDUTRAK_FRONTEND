@@ -15,24 +15,24 @@ import { IconComponent } from '../icon/icon.component';
   template: `
     <p class="m-0 text-[13px] leading-[normal] text-ink lg:text-[12px]" role="status">Mostrando {{ shown() }} de {{ total() }} {{ noun() }}</p>
     <nav class="flex items-center gap-[6px]" [attr.aria-label]="'Paginación de ' + noun()">
-      <button type="button" class="hidden size-7 items-center justify-center rounded-control text-primary disabled:opacity-40 lg:flex" aria-label="Primera página" [disabled]="page() <= 1" (click)="go(1)"><edu-icon [name]="first" [size]="16" /></button>
-      <button type="button" class="flex size-7 items-center justify-center rounded-control text-primary disabled:opacity-40" aria-label="Página anterior" [disabled]="page() <= 1" (click)="go(page() - 1)"><edu-icon [name]="prev" [size]="16" /></button>
+      <button type="button" class="hidden size-7 items-center justify-center rounded-control text-primary-strong disabled:opacity-40 lg:flex" aria-label="Primera página" [disabled]="page() <= 1" (click)="go(1)"><edu-icon [name]="first" [size]="16" /></button>
+      <button type="button" class="flex size-7 items-center justify-center rounded-control text-primary-strong disabled:opacity-40" aria-label="Página anterior" [disabled]="page() <= 1" (click)="go(page() - 1)"><edu-icon [name]="prev" [size]="16" /></button>
       @for (p of pages(); track p) {
         <button
           type="button"
           class="flex size-7 items-center justify-center rounded-control text-[13px] leading-[normal]"
-          [class]="p === page() ? 'font-bold text-primary' : 'text-ink hover:bg-canvas'"
+          [class]="p === page() ? 'font-bold text-primary-strong' : 'text-ink hover:bg-canvas'"
           [attr.aria-current]="p === page() ? 'page' : null"
           [attr.aria-label]="'Página ' + p"
           (click)="go(p)"
         >{{ p }}</button>
       }
-      <button type="button" class="flex size-7 items-center justify-center rounded-control text-primary disabled:opacity-40" aria-label="Página siguiente" [disabled]="page() >= pageCount()" (click)="go(page() + 1)"><edu-icon [name]="next" [size]="16" /></button>
-      <button type="button" class="hidden size-7 items-center justify-center rounded-control text-primary disabled:opacity-40 lg:flex" aria-label="Última página" [disabled]="page() >= pageCount()" (click)="go(pageCount())"><edu-icon [name]="last" [size]="16" /></button>
+      <button type="button" class="flex size-7 items-center justify-center rounded-control text-primary-strong disabled:opacity-40" aria-label="Página siguiente" [disabled]="page() >= pageCount()" (click)="go(page() + 1)"><edu-icon [name]="next" [size]="16" /></button>
+      <button type="button" class="hidden size-7 items-center justify-center rounded-control text-primary-strong disabled:opacity-40 lg:flex" aria-label="Última página" [disabled]="page() >= pageCount()" (click)="go(pageCount())"><edu-icon [name]="last" [size]="16" /></button>
     </nav>
     <label class="hidden items-center gap-2 text-[12px] text-ink lg:flex">
       <select
-        class="h-7 cursor-pointer rounded-control border border-border bg-surface px-2 text-[12px] font-semibold text-primary"
+        class="h-7 cursor-pointer rounded-control border border-border bg-surface px-2 text-[12px] font-semibold text-primary-strong"
         aria-label="Elementos por página"
         (change)="changeSize($event)"
       >

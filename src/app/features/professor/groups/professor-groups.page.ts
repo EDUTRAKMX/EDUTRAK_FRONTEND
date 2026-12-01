@@ -73,7 +73,7 @@ const ALL = 'ALL';
                   <edu-progress-bar [value]="c.attendancePct ?? 0" [tone]="tone(c.attendancePct)" [label]="'Asistencia del grupo ' + c.group" />
                 </div>
                 @if (c.termActive) {
-                  <a [routerLink]="['/profesor/asistencia']" [queryParams]="{ materia: c.id }" class="mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-button bg-primary text-[15px] font-semibold text-white hover:opacity-90">
+                  <a [routerLink]="['/profesor/asistencia']" [queryParams]="{ materia: c.id }" class="mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-button bg-primary-strong text-[15px] font-semibold text-white hover:opacity-90">
                     Pasar asistencia <edu-icon [name]="arrow" [size]="18" />
                   </a>
                 }
@@ -117,7 +117,12 @@ export class ProfessorGroupsPage {
   protected readonly pageSize = signal(10);
 
   private readonly cards = computed<AssignmentCardVm[]>(() => this.data.value()?.cards ?? []);
-  protected readonly termValue = computed(() => this.termFilter() ?? this.cards().find((c) => c.termActive)?.termId ?? ALL);
+  /** Con VARIOS periodos activos (el backend lo permite) no se oculta ninguno: por defecto «todos»; con uno solo, ese periodo. */
+  private readonly defaultTerm = computed(() => {
+    const active = [...new Set(this.cards().filter((c) => c.termActive).map((c) => c.termId))];
+    return active.length === 1 ? active[0] : ALL;
+  });
+  protected readonly termValue = computed(() => this.termFilter() ?? this.defaultTerm());
   protected readonly termOptions = computed<SelectOption[]>(() => {
     const seen = new Map<string, string>();
     for (const c of this.cards()) seen.set(c.termId, c.termName);

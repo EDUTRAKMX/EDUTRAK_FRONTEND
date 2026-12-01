@@ -1,3 +1,4 @@
+import { APP_ENV } from '../../../core/config/app-config';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -67,15 +68,17 @@ import { avgText, fullName, initialsOfPerson, pctText } from '../tutor-format';
             <edu-field for="fu-agreement" label="Acuerdo" [required]="true" [error]="err('agreement')">
               <textarea id="fu-agreement" rows="3" maxlength="1200" placeholder="Qué se comprometió" class="w-full resize-none rounded-button border bg-surface px-3 py-2 text-[14px] text-ink placeholder:text-muted" [class]="err('agreement') ? 'border-danger-fg' : 'border-border'" [formControl]="form.controls.agreement" [attr.aria-invalid]="err('agreement') ? 'true' : null" [attr.aria-describedby]="err('agreement') ? 'fu-agreement-error' : null"></textarea>
             </edu-field>
+            @if (nextSupported) {
             <edu-field for="fu-next" label="Próxima revisión" [required]="true" [error]="err('next')" hint="Fecha demostrativa: el backend aún no guarda la próxima revisión.">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="relative inline-flex"><edu-icon [name]="icons.calendar" [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink" /><input id="fu-next" type="date" class="h-10 rounded-button border bg-surface pl-9 pr-3 text-[13px] text-ink" [class]="err('next') ? 'border-danger-fg' : 'border-border'" [min]="tomorrow" [formControl]="form.controls.next" [attr.aria-invalid]="err('next') ? 'true' : null" [attr.aria-describedby]="err('next') ? 'fu-next-error' : 'fu-next-hint'" /></span>
-                @for (c of chips; track c.label) { <button type="button" class="h-10 rounded-full border px-3 text-[13px] hover:bg-canvas" [class]="form.controls.next.value === chipDate(c.days) ? 'border-primary bg-success-bg font-semibold text-primary' : 'border-border text-ink'" (click)="form.controls.next.setValue(chipDate(c.days))">{{ c.label }}</button> }
+                @for (c of chips; track c.label) { <button type="button" class="h-10 rounded-full border px-3 text-[13px] hover:bg-canvas" [class]="form.controls.next.value === chipDate(c.days) ? 'border-primary bg-success-bg font-semibold text-primary-strong' : 'border-border text-ink'" (click)="form.controls.next.setValue(chipDate(c.days))">{{ c.label }}</button> }
               </div>
             </edu-field>
+            }
             <div class="flex flex-col-reverse gap-2 border-t border-dashed border-border pt-4 lg:flex-row lg:gap-3">
               <a routerLink="/tutor/alumnos" class="inline-flex h-11 w-full items-center justify-center rounded-button border border-border bg-surface px-4 text-[16px] font-semibold text-ink hover:bg-canvas">Cancelar</a>
-              <button type="submit" class="inline-flex h-11 w-full items-center justify-center rounded-button bg-primary px-4 text-[16px] font-semibold text-white hover:opacity-90 disabled:opacity-50" [disabled]="saving() || !canWrite()">Guardar seguimiento</button>
+              <button type="submit" class="inline-flex h-11 w-full items-center justify-center rounded-button bg-primary-strong px-4 text-[16px] font-semibold text-white hover:opacity-90 disabled:opacity-50" [disabled]="saving() || !canWrite()">Guardar seguimiento</button>
             </div>
             @if (!canWrite()) { <p class="m-0 text-[12px] text-warning-fg" role="status">El periodo de este grupo está cerrado: ya no admite seguimientos.</p> }
           </form>
@@ -192,6 +195,8 @@ export class TutorFollowupsPage {
   protected pct = pctText;
   protected avg = avgText;
   protected short = formatShortDate;
+  /** «Próxima revisión» solo existe en la demo: el backend real no la guarda (tutoría es append-only sin ese campo). */
+  protected readonly nextSupported = inject(APP_ENV).dataSource !== 'http';
   protected long = formatLongDate;
   protected note = (f: FollowUp) => parseNote(f.note);
   protected chipDate(days: number): string {
@@ -214,7 +219,7 @@ export class TutorFollowupsPage {
   protected askSave(): void {
     this.submitted.set(true);
     this.tick.update((n) => n + 1);
-    const fields = ['student', 'observation', 'action', 'agreement', 'next'] as const;
+    const fields = (this.nextSupported ? ['student', 'observation', 'action', 'agreement', 'next'] : ['student', 'observation', 'action', 'agreement']) as readonly ('student' | 'observation' | 'action' | 'agreement' | 'next')[];
     if (fields.some((f) => this.err(f))) return;
     const note = composeNote({ observation: this.form.controls.observation.value, action: this.form.controls.action.value, agreement: this.form.controls.agreement.value });
     if ([...note].length > MAX_NOTE_LENGTH) { this.toast.error('Nota demasiado larga', TUTORING_ERROR_TEXT['note_too_long']); return; }

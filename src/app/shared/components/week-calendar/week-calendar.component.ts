@@ -53,7 +53,7 @@ const ROW_MIN = 5;
           @for (s of slotsOf(i + 1); track s.id) {
             <div role="listitem" class="z-[2] flex min-h-0 flex-col gap-[1px] overflow-hidden rounded-control border px-2 py-1" [class]="palette(s.color)" [style.grid-row]="row(s)" [attr.title]="s.title + ' · ' + s.subtitle + ' · ' + range(s)">
               <span class="truncate text-[10px] font-bold leading-[normal]">{{ s.title }}</span>
-              <span class="truncate text-[9px] leading-[normal] opacity-80">{{ s.subtitle }}</span>
+              <span class="truncate text-[9px] leading-[normal]">{{ s.subtitle }}</span>
               <span class="mt-auto text-[9px] font-semibold leading-[normal]">{{ range(s) }}</span>
             </div>
           }

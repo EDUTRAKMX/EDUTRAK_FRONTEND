@@ -60,7 +60,7 @@ interface Fact {
         <section class="flex flex-wrap items-center gap-3 rounded-card border border-border bg-surface px-4 py-3 shadow-card" aria-label="Alumno">
           <edu-avatar [initials]="initials()" [size]="40" [textSize]="15" />
           <div class="flex min-w-0 flex-1 flex-col gap-1"><span class="truncate text-[16px] font-bold leading-[normal] text-ink">{{ name() }}</span><span class="flex flex-wrap gap-1"><span class="rounded-full bg-neutral-bg px-[9px] py-[2px] text-[10px] font-semibold text-muted">{{ a.student.institutional_number }}</span><span class="rounded-full bg-info-bg px-[9px] py-[2px] text-[10px] font-semibold text-info-fg">Grupo {{ a.group.code }}</span></span></div>
-          <a [routerLink]="['/tutor/alumnos', a.student.id]" [queryParams]="{ grupo: a.group.id }" class="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-primary hover:underline">Ver historial <span class="hidden lg:inline">académico</span><edu-icon [name]="icons.chevron" [size]="14" /></a>
+          <a [routerLink]="['/tutor/alumnos', a.student.id]" [queryParams]="{ grupo: a.group.id }" class="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-primary-strong hover:underline">Ver historial <span class="hidden lg:inline">académico</span><edu-icon [name]="icons.chevron" [size]="14" /></a>
         </section>
 
         <div class="grid items-start gap-[10px] lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -99,7 +99,7 @@ interface Fact {
           <aside class="flex min-w-0 flex-col gap-3" aria-label="Acciones">
             <div class="flex flex-col gap-3 rounded-card border border-border bg-surface px-[21px] py-[17px] shadow-card">
               <h2 class="m-0 text-[18px] font-bold leading-[normal] tracking-[0.72px] text-ink">Acciones</h2>
-              <a [routerLink]="'/tutor/seguimientos'" [queryParams]="{ alumno: a.student.id, grupo: a.group.id }" class="inline-flex h-11 items-center justify-center gap-2 rounded-button bg-primary px-4 text-[15px] font-semibold text-white hover:opacity-90"><edu-icon [name]="icons.plus" [size]="18" /> Registrar seguimiento</a>
+              <a [routerLink]="'/tutor/seguimientos'" [queryParams]="{ alumno: a.student.id, grupo: a.group.id }" class="inline-flex h-11 items-center justify-center gap-2 rounded-button bg-primary-strong px-4 text-[15px] font-semibold text-white hover:opacity-90"><edu-icon [name]="icons.plus" [size]="18" /> Registrar seguimiento</a>
               <button type="button" class="inline-flex h-10 items-center justify-center gap-2 rounded-button border border-border bg-surface px-4 text-[13px] font-semibold text-ink hover:bg-canvas disabled:opacity-50" [disabled]="refreshing()" [attr.aria-busy]="refreshing()" (click)="refresh()"><edu-icon [name]="icons.refresh" [size]="16" /> {{ refreshing() ? 'Actualizando…' : 'Actualizar alertas del alumno' }}</button>
               <p class="m-0 border-t border-dashed border-border pt-3 text-[12px] leading-5 text-muted">Registrar un seguimiento deja constancia de lo conversado y de la próxima revisión. Una alerta se resuelve sola cuando la condición deja de cumplirse y se actualizan las alertas.</p>
             </div>

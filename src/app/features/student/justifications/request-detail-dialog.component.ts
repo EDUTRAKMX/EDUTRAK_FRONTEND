@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, untracked, inject, input, model } from '@angular/core';
 import { LucideCheck, LucideDownload, LucideFileText, LucideX } from '../../../shared/icons/lucide-icons';
 import { DialogComponent } from '../../../shared/components/dialog/dialog.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { Justification, JustificationEvidence } from '../../../shared/models/justification.model';
-import { downloadCsv } from '../../../shared/utils/csv';
+import { EvidenceDownloadService } from '../../justifications/evidence-download.service';
+import { JustificationDetailService } from '../../justifications/justification-detail.service';
 import { formatLongDate, formatShortDate } from '../../../shared/utils/date-utils';
 import { parseReason, requestCode } from '../student-format';
 
@@ -22,11 +23,12 @@ interface Step {
  */
 @Component({
   selector: 'edu-request-detail-dialog',
+  providers: [JustificationDetailService],
   imports: [DialogComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <edu-dialog [open]="open()" (openChange)="open.set($event)" [title]="'Justificante #' + code()" [icon]="icons.file">
-      @if (request(); as j) {
+      @if (view(); as j) {
         <div class="flex flex-col gap-4">
           <div class="flex flex-wrap gap-1">
             <span class="inline-flex items-center gap-1 rounded-full bg-danger-bg px-[9px] py-[3px] text-[11px] font-semibold text-danger-fg"><edu-icon [name]="icons.x" [size]="12" /> Falta · {{ date(j.absence.session_date) }}</span>
@@ -71,14 +73,29 @@ export class RequestDetailDialogComponent {
   readonly request = input<Justification | null>(null);
   readonly open = model<boolean>(false);
   private readonly toast = inject(ToastService);
+  private readonly evidence = inject(EvidenceDownloadService);
+  private readonly details = inject(JustificationDetailService);
 
   protected readonly icons = { file: LucideFileText, download: LucideDownload, check: LucideCheck, x: LucideX };
+
+  constructor() {
+    // Detalle bajo demanda: solo cuando el diálogo se abre (una vez por solicitud).
+    effect(() => {
+      const id = this.open() ? this.request()?.id : undefined;
+      if (id) untracked(() => this.details.ensure(id));
+    });
+  }
+  /** La solicitud con su detalle completo (evidencias y revisiones) cuando ya se cargó; si no, el resumen del listado. */
+  protected readonly view = computed(() => {
+    const r = this.request();
+    return r ? this.details.merge(r) : null;
+  });
   protected readonly code = computed(() => (this.request() ? requestCode(this.request() as Justification) : ''));
   protected readonly reason = computed(() => parseReason(this.request()?.reason ?? ''));
 
   /** Línea de tiempo con las etapas REALES: solicitud → tutor → profesor (los rechazos terminan el flujo). */
   protected readonly steps = computed<Step[]>(() => {
-    const j = this.request();
+    const j = this.view();
     if (!j) return [];
     const review = (stage: 'TUTOR' | 'TEACHER') => j.reviews.find((r) => r.stage === stage);
     const tutor = review('TUTOR');
@@ -105,9 +122,9 @@ export class RequestDetailDialogComponent {
   protected size(e: JustificationEvidence): string {
     return `${Math.max(1, Math.round(e.size_bytes / 1024))} KB`;
   }
-  /** Texto de ejemplo: nunca el documento original. */
+  /** Descarga autorizada vía API (en demo, un marcador de texto). */
   protected download(e: JustificationEvidence): void {
-    downloadCsv(`${e.original_filename}.txt`, [['EVIDENCIA DEMO'], ['Este archivo es un marcador de demostración; no contiene el documento original.']]);
-    this.toast.info('Evidencia demo', 'Se descargó un archivo de ejemplo, no el documento original.');
+    const id = this.request()?.id;
+    if (id) this.evidence.download(id, e);
   }
 }

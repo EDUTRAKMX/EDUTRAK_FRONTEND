@@ -117,7 +117,7 @@ const ALL = 'ALL';
                   <span class="flex items-center gap-2 text-[13px] leading-[normal] text-muted"><edu-icon [name]="icons.users" [size]="16" /> Alumnos</span>
                   <span class="flex items-center gap-3">
                     <span class="text-[22px] font-bold leading-[normal] text-ink">{{ g.students }}</span>
-                    <span class="flex size-8 items-center justify-center rounded-full border border-border bg-surface text-primary"><edu-icon [name]="icons.arrow" [size]="16" /></span>
+                    <span class="flex size-8 items-center justify-center rounded-full border border-border bg-surface text-primary-strong"><edu-icon [name]="icons.arrow" [size]="16" /></span>
                   </span>
                 </a>
               </article>

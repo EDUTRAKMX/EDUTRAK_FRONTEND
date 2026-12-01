@@ -32,8 +32,9 @@ export class ProfessorHomeService {
       pending: this.justifications.list({ status: 'PENDING_TEACHER' }),
     }).pipe(
       switchMap(({ assignments, allGroups, terms, schedules, pending }) => {
-        const activeTerm = terms.find((t) => t.status === 'active');
-        const activeGroups = new Set(allGroups.filter((g) => g.academic_term_id === activeTerm?.id).map((g) => g.id));
+        // Varios periodos activos posibles: se consideran las asignaciones de TODOS.
+        const activeTerms = new Set(terms.filter((t) => t.status === 'active').map((t) => t.id));
+        const activeGroups = new Set(allGroups.filter((g) => activeTerms.has(g.academic_term_id)).map((g) => g.id));
         const mine = assignments.filter((a) => activeGroups.has(a.group_id));
         if (mine.length === 0) {
           return of(buildProfessorDashboard({ assignments, schedules, summaries: new Map(), gradeTables: new Map(), pendingJustifications: 0, activeAssignmentIds: new Set() }, new Date()));
