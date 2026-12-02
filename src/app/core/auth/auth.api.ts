@@ -1,6 +1,7 @@
 import { InjectionToken } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AuthResult, ChangePasswordRequest, LoginRequest } from '../../shared/models/auth.model';
+import { LoginResponse, MfaVerifyRequest } from '../../shared/models/security.model';
 import { User } from '../../shared/models/user.model';
 
 /**
@@ -34,8 +35,13 @@ export interface SessionHint {
  * La implementación mock vive en core/mock; la HTTP (futura) en core/http.
  */
 export interface AuthApi {
-  /** POST /api/auth/login. Errores: 401 `invalid_credentials`, 429 `rate_limited`. */
-  login(request: LoginRequest): Observable<AuthResult>;
+  /**
+   * POST /api/auth/login. Errores: 401 `invalid_credentials`, 429 `rate_limited`. Si la cuenta tiene MFA responde `MfaRequired`
+   * (sin sesión, token ni cookie): el segundo paso es `verifyMfa`.
+   */
+  login(request: LoginRequest): Observable<LoginResponse>;
+  /** POST /api/auth/mfa/verify. Errores: 401 `invalid_mfa_code` | `mfa_challenge_invalid`, 429. */
+  verifyMfa(request: MfaVerifyRequest): Observable<AuthResult>;
   /** POST /api/auth/refresh. El refresh token (cookie HttpOnly) es de un solo uso: la respuesta trae un access token nuevo. */
   refresh(): Observable<AuthResult>;
   /** POST /api/auth/logout. */

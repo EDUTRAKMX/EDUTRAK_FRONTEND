@@ -3,6 +3,7 @@ import { Observable, defer, map, timer } from 'rxjs';
 import { AuthApi, AuthError, SessionHint } from '../auth/auth.api';
 import { passwordRuleViolation } from '../auth/auth.validators';
 import { AuthResult, ChangePasswordRequest, LoginRequest } from '../../shared/models/auth.model';
+import { MfaVerifyRequest } from '../../shared/models/security.model';
 import { User } from '../../shared/models/user.model';
 import { MOCK_ACCOUNTS, MockAccount } from './fixtures/users.fixture';
 import { MOCK_LATENCY_MS } from './simulate-latency';
@@ -57,6 +58,13 @@ export class MockAuthApi implements AuthApi {
       this.failures.delete(number);
       this.activeUserId = account.user.id;
       return this.issue(account, now + SESSION_MAX_MS);
+    });
+  }
+
+  /** El modo demo no simula MFA (ninguna cuenta de demostración lo tiene): el desafío nunca existe. */
+  verifyMfa(_request: MfaVerifyRequest): Observable<AuthResult> {
+    return this.respond(() => {
+      throw new AuthError(401, 'mfa_challenge_invalid', 'the verification request is invalid or has expired');
     });
   }
 

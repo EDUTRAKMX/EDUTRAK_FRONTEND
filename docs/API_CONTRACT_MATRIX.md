@@ -13,6 +13,23 @@ Escenarios: `smoke` = recorrido de pantallas; `I` autenticación; `A…L` ver `R
 | `me` | `GET /api/auth/me` | autenticado | ✔ | I (cambio de contraseña) |
 | `changePassword` | `PATCH /api/auth/password` | autenticado | ✔ | I |
 
+## Seguridad de la cuenta (`HttpSecurityApi`, `HttpAuthApi.verifyMfa`) — Unidad 3
+| Método | Endpoint | Permiso | Estado | Evidencia |
+|---|---|---|---|---|
+| `login` (variante MFA) | `POST /api/auth/login` → `{mfa_required, challenge_token}` | público | ✔ | S, vitest |
+| `verifyMfa` | `POST /api/auth/mfa/verify` (+`X-EduTrak-Client`, cookie) | público (desafío) | ✔ | S, vitest |
+| `summary` | `GET /api/auth/security` | autenticado | ✔ | S, vitest |
+| `beginMfaEnrollment / confirmMfa` | `POST /api/auth/mfa/enroll` · `/confirm` | autenticado (contraseña / código) | ✔ | S, vitest |
+| `disableMfa / regenerateBackupCodes` | `POST /api/auth/mfa/disable` · `/backup-codes` | autenticado (contraseña + código) | ◐ disable ✔ en S; regenerar solo vitest | S, vitest |
+| `sessions / revokeSession / revokeOtherSessions` | `GET/DELETE /api/auth/sessions[/{id}]` | autenticado (solo las propias) | ✔ revocar una · ◐ «las demás» solo vitest | S, vitest |
+| `startPhoneVerification / confirmPhone / removePhone` | `PUT /api/auth/phone` · `POST /phone/verify` · `/phone/remove` | autenticado | ◐ solo vitest (el SMS real requiere Twilio) | vitest |
+| `setSecretQuestion / removeSecretQuestion` | `PUT /api/auth/secret-question` · `POST /secret-question/remove` | autenticado | ◐ solo vitest | vitest |
+| `recoveryMethods` | `GET /api/auth/recovery/methods` | público | ✔ | S |
+| `requestRecovery / verifyRecovery / resetPassword` | `POST /api/auth/recovery/{request,verify,reset}` (+`X-EduTrak-Client`) | públicos | ✔ por correo con el adaptador de desarrollo (el código sale del log de la API) | S, vitest |
+| 403 `mfa_setup_required` → `/seguridad` | interceptor | política `MFA_REQUIRED_ROLES` | ◐ solo vitest (requiere reiniciar el backend con la política) | vitest |
+
+Escenario `S` = `scripts/e2e-real/scenario-security.mjs`. Canales SMS y llamada: **sin verificar con proveedor real** (adaptadores Twilio probados solo con un servidor falso en el backend).
+
 ## Periodos, grupos, horarios, catálogo, directorio
 | Repositorio.método | Endpoint | Permiso | Estado | Evidencia |
 |---|---|---|---|---|

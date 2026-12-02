@@ -1,9 +1,11 @@
 import { HttpContext, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { Injector, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { catchError, from, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { SessionStore } from '../auth/session.store';
 import { ApiClient } from './api-client';
+import { errorBody } from './error-mapper';
 import { COOKIE_AUTH_REQUEST, NO_SESSION_RETRY, RETRIED_AFTER_REFRESH } from './http-context';
 
 /** Cabecera obligatoria de login/refresh/logout (defensa CSRF; no es un secreto). Ver docs/ANGULAR_AUTH_INTEGRATION_GUIDE.md. */
@@ -37,6 +39,12 @@ export const apiInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(authed).pipe(
     catchError((err: unknown) => {
+      // Política de MFA obligatorio: la cuenta debe enrolar su autenticador antes de usar el resto de la API.
+      if (err instanceof HttpErrorResponse && err.status === 403 && errorBody(err)?.code === 'mfa_setup_required') {
+        const router = injector.get(Router);
+        if (!router.url.includes('/seguridad')) void router.navigate(['/seguridad'], { queryParams: { motivo: 'mfa-obligatorio' } });
+        return throwError(() => err);
+      }
       const safeMethod = req.method === 'GET' || req.method === 'HEAD';
       const rejectedByAuthMiddleware = err instanceof HttpErrorResponse && /^Bearer/i.test(err.headers?.get('WWW-Authenticate') ?? '');
       const retryable =

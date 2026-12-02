@@ -1,7 +1,7 @@
 import { UiRole } from '../auth/role.model';
 
 /** Iconos Lucide de la navegación (ver `nav.icons.ts`). */
-export type NavIconKey = 'BellRing' | 'BookOpen' | 'CalendarClock' | 'CalendarDays' | 'CalendarRange' | 'Calendars' | 'ChartColumn' | 'ChartNoAxesCombined' | 'ClipboardCheck' | 'ClipboardList' | 'FileText' | 'GraduationCap' | 'House' | 'Spotlight' | 'TriangleAlert' | 'UserRoundCheck' | 'UserRoundGroup' | 'Users';
+export type NavIconKey = 'BellRing' | 'BookOpen' | 'CalendarClock' | 'CalendarDays' | 'CalendarRange' | 'Calendars' | 'ChartColumn' | 'ChartNoAxesCombined' | 'ClipboardCheck' | 'ClipboardList' | 'FileText' | 'GraduationCap' | 'House' | 'ShieldCheck' | 'Spotlight' | 'TriangleAlert' | 'UserRoundCheck' | 'UserRoundGroup' | 'Users';
 
 export interface NavEntry {
   /** Segmento relativo a `basePath` (p. ej. `horario`). */
@@ -40,7 +40,7 @@ export interface RoleNavigation {
  */
 const home = (label = 'Inicio'): NavEntry => ({ path: 'inicio', label, icon: 'House' });
 
-export const ROLE_NAVIGATION: Readonly<Record<UiRole, RoleNavigation>> = {
+const BASE_NAVIGATION: Readonly<Record<UiRole, RoleNavigation>> = {
   alumno: {
     role: 'alumno',
     basePath: '/alumno',
@@ -146,6 +146,17 @@ export const ROLE_NAVIGATION: Readonly<Record<UiRole, RoleNavigation>> = {
     ],
   },
 };
+
+/** Entrada común a todos los roles: MFA, dispositivos y datos de recuperación de la propia cuenta. */
+export const SECURITY_NAV_ENTRY: NavEntry = { path: 'seguridad', label: 'Seguridad', icon: 'ShieldCheck' };
+
+/** Navegación final: la de cada rol más «Seguridad» (grupo «Cuenta» en escritorio, última opción en el menú móvil). */
+export const ROLE_NAVIGATION: Readonly<Record<UiRole, RoleNavigation>> = Object.fromEntries(
+  (Object.keys(BASE_NAVIGATION) as UiRole[]).map((role) => {
+    const nav = BASE_NAVIGATION[role];
+    return [role, { ...nav, desktop: [...nav.desktop, { title: 'Cuenta', items: [SECURITY_NAV_ENTRY] }], mobile: [...nav.mobile, SECURITY_NAV_ENTRY] }];
+  }),
+) as unknown as Record<UiRole, RoleNavigation>;
 
 /** Todas las rutas hijas de un rol (unión de escritorio y móvil), sin duplicados. */
 export function navPathsFor(role: UiRole): readonly NavEntry[] {
