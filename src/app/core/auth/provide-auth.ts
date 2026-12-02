@@ -1,6 +1,9 @@
 import { EnvironmentProviders, Injector, inject, makeEnvironmentProviders } from '@angular/core';
 import { APP_ENV } from '../config/app-config';
 import { HttpAuthApi } from '../http/http-auth.api';
+import { HttpSecurityApi } from '../http/http-security.api';
+import { SECURITY_API } from '../security/security.api';
+import { UnavailableSecurityApi } from '../security/unavailable-security.api';
 import { MOCK_WIRING } from '../mock/mock-wiring';
 import { AUTH_API, DEMO_ACCOUNT_HINTS } from './auth.api';
 import { DemoSessionPersistence, NoSessionPersistence, SESSION_PERSISTENCE } from './session-persistence';
@@ -25,6 +28,12 @@ export function provideAuth(): EnvironmentProviders {
       },
     },
     HttpAuthApi,
+    HttpSecurityApi,
+    {
+      // Con `mockAuth` la seguridad avanzada se declara no disponible; en modo real siempre es la API Go.
+      provide: SECURITY_API,
+      useFactory: () => (inject(APP_ENV).mockAuth ? new UnavailableSecurityApi() : inject(Injector).get(HttpSecurityApi)),
+    },
     {
       provide: SESSION_PERSISTENCE,
       useFactory: () => (inject(APP_ENV).mockAuth ? new DemoSessionPersistence() : new NoSessionPersistence()),

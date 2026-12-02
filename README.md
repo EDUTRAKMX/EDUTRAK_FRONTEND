@@ -156,6 +156,18 @@ El frontend consume la **API HTTP/JSON en Go** ([EDUTRAK_BACKEND](https://github
 
 Documentos: [`docs/FULL_INTEGRATION_REPORT.md`](docs/FULL_INTEGRATION_REPORT.md), [`docs/API_CONTRACT_MATRIX.md`](docs/API_CONTRACT_MATRIX.md), [`docs/REAL_INTEGRATION_TEST_REPORT.md`](docs/REAL_INTEGRATION_TEST_REPORT.md), [`docs/LOCAL_SETUP.md`](docs/LOCAL_SETUP.md), [`docs/PRODUCTION_DEPLOYMENT_REQUIREMENTS.md`](docs/PRODUCTION_DEPLOYMENT_REQUIREMENTS.md), [`docs/FULL_INTEGRATION_PROGRESS.md`](docs/FULL_INTEGRATION_PROGRESS.md).
 
+### Seguridad de la cuenta (Unidad 3)
+
+Pantallas nuevas, con el sistema visual existente y para los 4 roles:
+
+| Pantalla | Ruta | Qué hace |
+|---|---|---|
+| Login con segundo factor | `/login` | Tras la contraseña, si la cuenta tiene MFA muestra el campo de código (TOTP de 6 dígitos o código de respaldo). El desafío se canjea en `POST /api/auth/mfa/verify`; **no hay sesión ni cookie** antes de ese paso. |
+| Seguridad de la cuenta | `/{rol}/seguridad` (menú «Seguridad»; `/seguridad` redirige al rol principal) | Activar MFA con código QR y clave manual, 10 códigos de respaldo (copiar/descargar, un solo uso), regenerarlos, desactivar (contraseña + código); lista de dispositivos con cierre remoto y «cerrar las demás»; teléfono de recuperación verificado por SMS y pregunta secreta (complemento). |
+| Recuperar contraseña | `/recuperar-contrasena` | Identificar la cuenta → código recibido por el canal elegido → nueva contraseña (con respuesta secreta si la cuenta la tiene). Solo ofrece los canales que el despliegue puede entregar. La interfaz nunca afirma que la cuenta existe. |
+
+Decisiones: el secreto TOTP, los códigos de respaldo y los tokens de recuperación viven solo en memoria mientras el diálogo/pantalla está abierto (nunca en almacenamiento, URL ni registros); los endpoints que reciben contraseña o código usan `NO_SESSION_RETRY` para que un 401 por dato incorrecto no dispare una renovación de sesión; un `403 mfa_setup_required` (política por rol) lleva a `/seguridad`; en modo demo (`mockAuth`) estas funciones se declaran **no disponibles** en lugar de simular un autenticador. Contrato: `src/app/shared/models/security.model.ts` y `docs/API_CONTRACT_MATRIX.md`.
+
 ## 8. Instalación y ejecución local
 
 Node 24 / npm 11, Angular 22. `npm ci`. Tres formas de ejecutar (detalle y cuentas ficticias en [`docs/LOCAL_SETUP.md`](docs/LOCAL_SETUP.md)):
@@ -166,7 +178,7 @@ Node 24 / npm 11, Angular 22. `npm ci`. Tres formas de ejecutar (detalle y cuent
 
 No subir `.env` con secretos. Las cuentas y claves de la guía son ficticias y solo locales.
 
-## 9. Pruebas y calidad (propuesta)
+## 9. Pruebas y calidad (propuesta original; estado actual al final de esta sección)
 
 Las pruebas unitarias se ubicarán junto a sus componentes o servicios, normalmente en archivos `*.spec.ts`:
 
@@ -178,7 +190,9 @@ Las pruebas unitarias se ubicarán junto a sus componentes o servicios, normalme
 
 **Meta interna sugerida:** 70 % de cobertura en servicios y lógica relevante de formularios; no es una exigencia de la rúbrica ni una cobertura medida.
 
-**CI prevista:** workflow en `.github/workflows/frontend-ci.yml` para instalar dependencias, comprobar lint (si se configura), ejecutar pruebas y compilar al abrir/actualizar PR hacia `main`. Los scripts definitivos se ajustarán al proyecto real.
+**CI:** `.github/workflows/frontend-ci.yml` (Node 24; `npm ci` → auditoría de imports → `ng test` → build de producción → tamaño del bundle → comprobación de que el build de producción no contiene la autenticación simulada → build demo → `npm audit --omit=dev --audit-level=high`) en cada PR y push a `master`. **Aún no se ha ejecutado en GitHub**: se ejecutará con el Pull Request de esta rama; no hay lint configurado.
+
+**Estado actual de pruebas (medido localmente, Unidad 3):** 65 pruebas Vitest en 8 archivos (23 nuevas de MFA, sesiones y recuperación) y la suite de integración real con navegador (`smoke` 25, `auth` 21, `security` 39, `flows` 95, `qr` 18, `persistence` 8 comprobaciones). No se mide cobertura de código del frontend (no hay herramienta de cobertura configurada).
 
 ## 10. Flujo Git, commits y PR
 
@@ -218,7 +232,7 @@ Las pruebas unitarias se ubicarán junto a sus componentes o servicios, normalme
 
 - `npm start` — servidor de desarrollo con datos simulados.
 - `npm run build` — build de producción (**no incluye mocks ni credenciales demo**; autenticación y repositorios HTTP reales). `npx ng build -c demo` — build de demostración con mocks. `npm run start:local` — integración real con HTTPS y proxy.
-- `npm run e2e:real` / `node scripts/e2e-real/<escenario>.mjs` — suite de integración REAL (requiere PostgreSQL + API + `start:local`).
+- `npm run e2e:real` / `node scripts/e2e-real/<escenario>.mjs` — suite de integración REAL (requiere PostgreSQL + API + `start:local`). `scenario-security.mjs` cubre MFA TOTP, códigos de respaldo, cierre remoto de sesiones y recuperación de contraseña; necesita el backend con `DATA_ENCRYPTION_KEY` y `RECOVERY_DEV_CONSOLE=true` (`scripts/integration/env.sh` del backend ya los define) y lee los códigos del log de la API (`API_LOG`, por defecto `../EDUTRAK BACK/tmp/api.log`). El escenario `persistence` acepta `GIT_BASH` y `BACKEND_DIR` si Git/el backend están en otra ruta.
 - `npx ng test --watch=false` — pruebas unitarias (Vitest).
 - `npm run e2e:auth|director|professor|tutor|student|hardening` — verificaciones funcionales con Playwright (requieren `npm start` y `npx playwright install chromium`; **no son pruebas unitarias ni miden cobertura**).
 - `npm run icons:generate` — regenera `src/app/shared/icons/lucide-icons.ts` al usar un icono nuevo. `npm run audit:imports` — ciclos, archivos huérfanos y `any`.

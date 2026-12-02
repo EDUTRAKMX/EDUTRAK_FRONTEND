@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, throwError, timeout } from 'rxjs';
 import { AuthApi, AuthError } from '../auth/auth.api';
 import { AuthResult, ChangePasswordRequest, LoginRequest } from '../../shared/models/auth.model';
+import { LoginResponse, MfaVerifyRequest } from '../../shared/models/security.model';
 import { User } from '../../shared/models/user.model';
 import { ApiClient } from './api-client';
 import { errorBody, retryAfterSeconds } from './error-mapper';
@@ -25,8 +26,12 @@ export class HttpAuthApi implements AuthApi {
   private readonly cookie = () => new HttpContext().set(COOKIE_AUTH_REQUEST, true);
   private readonly bearer = () => new HttpContext().set(NO_SESSION_RETRY, false);
 
-  login(request: LoginRequest): Observable<AuthResult> {
-    return this.http.post<AuthResult>(this.api.url('/api/auth/login'), request, { context: this.cookie() }).pipe(this.guard());
+  login(request: LoginRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(this.api.url('/api/auth/login'), request, { context: this.cookie() }).pipe(this.guard());
+  }
+
+  verifyMfa(request: MfaVerifyRequest): Observable<AuthResult> {
+    return this.http.post<AuthResult>(this.api.url('/api/auth/mfa/verify'), request, { context: this.cookie() }).pipe(this.guard());
   }
 
   refresh(): Observable<AuthResult> {

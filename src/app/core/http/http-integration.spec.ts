@@ -27,6 +27,7 @@ class FakeAuthApi implements AuthApi {
   refreshes: Subject<AuthResult>[] = [];
   logoutResult: Observable<void> = of(undefined);
   login() { return of(result('login-token')); }
+  verifyMfa() { return of(result('mfa-token')); }
   refresh(): Observable<AuthResult> { const s = new Subject<AuthResult>(); this.refreshes.push(s); return s; }
   logout() { return this.logoutResult; }
   me(): Observable<User> { return of(user as unknown as User); }

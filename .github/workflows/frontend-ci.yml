@@ -1,0 +1,46 @@
+name: frontend-ci
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install (reproducible)
+        run: npm ci
+      - name: Import audit (cycles, orphan files, any)
+        run: npm run audit:imports
+      - name: Unit tests (Vitest)
+        run: npx ng test --watch=false
+      - name: Production build (no mocks)
+        run: npm run build
+      - name: Initial bundle size
+        run: |
+          echo "### Initial bundle (production build)" >> "$GITHUB_STEP_SUMMARY"
+          ls -l dist/edutrak/browser/*.js dist/edutrak/browser/*.css | awk '{print $5" bytes  "$9}' >> "$GITHUB_STEP_SUMMARY"
+      - name: Production build contains no simulated authentication
+        run: |
+          if grep -rIl "too many failed attempts\|invalid_refresh_token" dist/edutrak/browser >/dev/null 2>&1; then
+            echo "The simulated authentication (demo) leaked into the production bundle"; exit 1
+          fi
+      - name: Demo build (mocks, explicit)
+        run: npx ng build -c demo
+      - name: Dependency audit (production dependencies, high or critical)
+        run: npm audit --omit=dev --audit-level=high

@@ -2,6 +2,7 @@ import { Injectable, NgZone, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, catchError, firstValueFrom, map, of, switchMap, tap } from 'rxjs';
 import { AuthResult, ChangePasswordRequest, LoginRequest } from '../../shared/models/auth.model';
+import { MfaRequired, MfaVerifyRequest, isMfaRequired } from '../../shared/models/security.model';
 import { User } from '../../shared/models/user.model';
 import { AUTH_API, AuthError } from './auth.api';
 import { AUTH_PATHS } from './role-routing';
@@ -58,15 +59,26 @@ export class AuthService {
     this.openChannel();
   }
 
-  login(request: LoginRequest): Observable<User> {
+  /**
+   * Primer paso del login. Devuelve el usuario si ya hay sesión, o el desafío MFA (sin sesión ni cookie) cuando la cuenta tiene
+   * segundo factor: la pantalla debe completar el paso con `verifyMfa`.
+   */
+  login(request: LoginRequest): Observable<User | MfaRequired> {
     return this.api.login(request).pipe(
-      tap((result) => {
-        this.epoch++;
-        this.start(result);
-        this.broadcast('login');
-      }),
-      map((result) => result.user),
+      map((result) => (isMfaRequired(result) ? result : this.openSession(result))),
     );
+  }
+
+  /** Segundo paso del login: canjea el desafío por la sesión. */
+  verifyMfa(request: MfaVerifyRequest): Observable<User> {
+    return this.api.verifyMfa(request).pipe(map((result) => this.openSession(result)));
+  }
+
+  private openSession(result: AuthResult): User {
+    this.epoch++;
+    this.start(result);
+    this.broadcast('login');
+    return result.user;
   }
 
   /**

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, inject, input, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
-import { LucideCircleAlert, LucideIdCard, LucideInfo, LucideKeyRound, LucideLoaderCircle } from '../../../shared/icons/lucide-icons';
+import { Router, RouterLink } from '@angular/router';
+import { LucideCircleAlert, LucideIdCard, LucideInfo, LucideKeyRound, LucideLoaderCircle, LucideShieldCheck } from '../../../shared/icons/lucide-icons';
 import { DEMO_ACCOUNT_HINTS, DemoAccountHint } from '../../../core/auth/auth.api';
 import { AuthService } from '../../../core/auth/auth.service';
 import { institutionalNumberValidator } from '../../../core/auth/auth.validators';
@@ -10,7 +10,8 @@ import { AuthLayoutComponent } from '../../../layouts/auth/auth-layout.component
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { InputFieldComponent } from '../../../shared/components/form/input-field.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
-import { loginErrorMessage } from '../auth-messages';
+import { MfaRequired } from '../../../shared/models/security.model';
+import { loginErrorMessage, mfaVerifyErrorMessage } from '../auth-messages';
 
 /**
  * Inicio de sesión. SIN diseño en Figma: construido en la Fase 2 con el sistema visual existente.
@@ -19,14 +20,25 @@ import { loginErrorMessage } from '../auth-messages';
  */
 @Component({
   selector: 'edu-login-page',
-  imports: [ReactiveFormsModule, AuthLayoutComponent, ButtonComponent, InputFieldComponent, IconComponent],
+  imports: [ReactiveFormsModule, RouterLink, AuthLayoutComponent, ButtonComponent, InputFieldComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <edu-auth-layout>
       <section class="flex flex-col gap-6 rounded-card border border-border bg-surface px-6 py-8 shadow-card sm:px-8">
         <header class="flex flex-col gap-1">
-          <h1 class="m-0 text-[24px] font-bold leading-[normal] text-ink lg:text-[28px]">Iniciar sesión</h1>
-          <p class="m-0 text-[13px] leading-5 text-muted">Accede con tu número institucional y tu contraseña.</p>
+          @if (challenge()) {
+            <h1 class="m-0 text-[24px] font-bold leading-[normal] text-ink lg:text-[28px]">Verificación en dos pasos</h1>
+            <p class="m-0 text-[13px] leading-5 text-muted">
+              @if (useBackup()) {
+                Escribe uno de tus códigos de respaldo. Cada uno sirve una sola vez.
+              } @else {
+                Escribe el código de 6 dígitos que muestra tu aplicación de autenticación.
+              }
+            </p>
+          } @else {
+            <h1 class="m-0 text-[24px] font-bold leading-[normal] text-ink lg:text-[28px]">Iniciar sesión</h1>
+            <p class="m-0 text-[13px] leading-5 text-muted">Accede con tu número institucional y tu contraseña.</p>
+          }
         </header>
 
         @if (reason() === 'expirada') {
@@ -60,6 +72,32 @@ import { loginErrorMessage } from '../auth-messages';
           </p>
         }
 
+        @if (challenge()) {
+          <form class="flex flex-col gap-4" [formGroup]="mfaForm" (ngSubmit)="submitMfa()" novalidate>
+            <edu-input-field
+              inputId="mfa_code"
+              [label]="useBackup() ? 'Código de respaldo' : 'Código de verificación'"
+              [control]="mfaForm.controls.code"
+              [icon]="shieldIcon"
+              autocomplete="one-time-code"
+              [inputmode]="useBackup() ? 'text' : 'numeric'"
+              [placeholder]="useBackup() ? 'xxxx-xxxx-xxxx-xxxx' : '6 dígitos'"
+              [error]="codeError()"
+            />
+            <button eduButton type="submit" [disabled]="submitting()" [attr.aria-busy]="submitting()">
+              @if (submitting()) {
+                <edu-icon [name]="spinnerIcon" [size]="20" class="animate-spin" />
+                Verificando…
+              } @else {
+                Verificar
+              }
+            </button>
+            <button type="button" class="self-start bg-transparent p-0 text-[13px] font-semibold text-primary-strong underline" [disabled]="submitting()" (click)="toggleBackup()">
+              {{ useBackup() ? 'Usar el código de mi aplicación' : 'Usar un código de respaldo' }}
+            </button>
+            <button eduButton variant="secondary" type="button" [disabled]="submitting()" (click)="cancelMfa()">Volver</button>
+          </form>
+        } @else {
         <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()" novalidate #formEl>
           <edu-input-field
             inputId="institutional_number"
@@ -91,8 +129,10 @@ import { loginErrorMessage } from '../auth-messages';
         </form>
 
         <p class="m-0 text-[12px] leading-4 text-muted">
-          ¿Problemas para acceder? Solicita a un administrador que restablezca tu contraseña.
+          <a routerLink="/recuperar-contrasena" class="font-semibold text-primary-strong underline">¿Olvidaste tu contraseña?</a>
+          Si no puedes recuperarla, solicita a un administrador que la restablezca.
         </p>
+        }
       </section>
 
       @if (demoAccounts.length) {
@@ -149,6 +189,13 @@ export class LoginPage {
     password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
 
+  /** Desafío MFA vigente: tras la contraseña, el segundo paso lo canjea por la sesión. */
+  protected readonly challenge = signal<MfaRequired | null>(null);
+  protected readonly useBackup = signal(false);
+  protected readonly mfaForm = new FormGroup({
+    code: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+  });
+
   protected readonly submitting = signal(false);
   protected readonly serverError = signal<string | null>(null);
 
@@ -156,6 +203,7 @@ export class LoginPage {
   protected readonly keyIcon = LucideKeyRound;
   protected readonly infoIcon = LucideInfo;
   protected readonly alertIcon = LucideCircleAlert;
+  protected readonly shieldIcon = LucideShieldCheck;
   protected readonly spinnerIcon = LucideLoaderCircle;
 
   protected reason(): string | undefined {
@@ -192,14 +240,69 @@ export class LoginPage {
     this.serverError.set(null);
     const { institutional_number, password } = this.form.getRawValue();
     this.auth.login({ institutional_number: institutional_number.trim(), password }).subscribe({
-      next: (user) => {
-        void this.router.navigateByUrl(postLoginUrl(user, this.returnUrl(), this.router)).then(() => this.submitting.set(false));
+      next: (result) => {
+        if ('mfa_required' in result) {
+          // Aún no hay sesión: la contraseña ya no se conserva y se pide el segundo factor.
+          this.form.controls.password.reset('');
+          this.mfaForm.reset({ code: '' });
+          this.useBackup.set(false);
+          this.challenge.set(result);
+          this.submitting.set(false);
+          afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('#mfa_code')?.focus(), { injector: this.injector });
+          return;
+        }
+        void this.router.navigateByUrl(postLoginUrl(result, this.returnUrl(), this.router)).then(() => this.submitting.set(false));
       },
       error: (error: unknown) => {
         this.submitting.set(false);
         this.serverError.set(loginErrorMessage(error));
         this.form.controls.password.reset('');
         afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('#password')?.focus(), { injector: this.injector });
+      },
+    });
+  }
+  protected codeError(): string | null {
+    const control = this.mfaForm.controls.code;
+    return control.touched && control.hasError('required') ? 'Escribe el código.' : null;
+  }
+
+  protected toggleBackup(): void {
+    this.useBackup.update((v) => !v);
+    this.mfaForm.reset({ code: '' });
+    this.serverError.set(null);
+    afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('#mfa_code')?.focus(), { injector: this.injector });
+  }
+
+  protected cancelMfa(): void {
+    this.challenge.set(null);
+    this.serverError.set(null);
+    this.mfaForm.reset({ code: '' });
+  }
+
+  protected submitMfa(): void {
+    if (this.submitting()) return;
+    this.mfaForm.markAllAsTouched();
+    const challenge = this.challenge();
+    if (this.mfaForm.invalid || !challenge) return;
+    this.submitting.set(true);
+    this.serverError.set(null);
+    const code = this.mfaForm.controls.code.value.replace(/\s+/g, '');
+    this.auth.verifyMfa({ challenge_token: challenge.challenge_token, code }).subscribe({
+      next: (user) => {
+        this.challenge.set(null);
+        void this.router.navigateByUrl(postLoginUrl(user, this.returnUrl(), this.router)).then(() => this.submitting.set(false));
+      },
+      error: (error: unknown) => {
+        this.submitting.set(false);
+        this.serverError.set(mfaVerifyErrorMessage(error));
+        const code = (error as { code?: string }).code;
+        if (code === 'mfa_challenge_invalid') {
+          // El desafío caducó o se agotó: hay que volver a escribir la contraseña.
+          this.challenge.set(null);
+          return;
+        }
+        this.mfaForm.reset({ code: '' });
+        afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('#mfa_code')?.focus(), { injector: this.injector });
       },
     });
   }

@@ -34,7 +34,7 @@
 
 ## 6. CI/CD
 - Backend (`backend-ci.yml`): gofmt, `go mod tidy`, vet, build, pruebas con `-race` y PostgreSQL, migraciones dos veces, `seed demo`, `docker build`. **No se ha ejecutado sobre estos cambios**: no se afirma que pase en GitHub Actions.
-- Frontend: añadir un workflow (no existe) con `npm ci`, `npm run audit:imports`, `ng build`, `ng build -c demo`, `ng test --watch=false` y `npm audit`. Las suites Playwright reales necesitan PostgreSQL, la API y `ng serve --ssl` (ver `LOCAL_SETUP.md`); son candidatas a un job aparte.
+- Frontend: `.github/workflows/frontend-ci.yml` (añadido en la Unidad 3; **aún no ejecutado en GitHub**) con `npm ci`, `npm run audit:imports`, `ng build`, `ng build -c demo`, `ng test --watch=false` y `npm audit`. Las suites Playwright reales necesitan PostgreSQL, la API y `ng serve --ssl` (ver `LOCAL_SETUP.md`); son candidatas a un job aparte.
 - Secretos: nunca en Git; SSM Parameter Store (ya usado por `infra/scripts/secretos_lab.py`).
 
 ## 7. No verificado / decisiones pendientes
@@ -45,3 +45,9 @@ Cookie y flujo `Secure` en navegador **de producción** (solo HTTPS local con `n
 - Auditoría de solo lectura para el Director: requiere decisión institucional previa (eventos, campos, retención, PII) antes de exponer un endpoint.
 - Reintento de escrituras tras 401: depende de que el backend siga emitiendo `WWW-Authenticate: Bearer` solo desde el middleware de autenticación; no cambiar este comportamiento sin revisar `api.interceptor.ts`.
 - Prueba del escáner con teléfono físico y HTTPS real: pendiente (procedimiento en `LOCAL_SETUP.md`).
+
+## Unidad 3 — MFA, sesiones y recuperación (adiciones)
+- **Rutas SPA nuevas** que el servidor web debe resolver con el `index.html` (mismo *fallback* que el resto): `/recuperar-contrasena`, `/seguridad` y `/{rol}/seguridad`.
+- **Proxy `/api`:** las rutas nuevas (`/api/auth/mfa/*`, `/api/auth/sessions*`, `/api/auth/phone*`, `/api/auth/secret-question*`, `/api/auth/recovery/*`) pasan por la misma regla de mismo origen; los pasos anónimos de MFA y recuperación exigen `Origin` y `X-EduTrak-Client: web` (el navegador los envía; el proxy no debe eliminarlos). El `Path` de la cookie de refresh sigue siendo `/api/auth`.
+- **Dependencias del backend:** migración `0014`, `DATA_ENCRYPTION_KEY` (sin ella la pantalla de seguridad declara el MFA «no disponible» y la recuperación no ofrece métodos) y, para cada canal, credenciales SMTP/Twilio del backend. **Sin credenciales reales, el canal no se ofrece**: esta interfaz no simula entregas.
+- **Qué sigue pendiente de validar en despliegue:** entrega real de correo/SMS/llamada y la política `MFA_REQUIRED_ROLES` con usuarios reales (ver el repositorio de documentación de la organización).

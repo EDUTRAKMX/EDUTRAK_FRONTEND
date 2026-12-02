@@ -1,4 +1,4 @@
-import { LucideBellRing, LucideBookOpen, LucideCalendarClock, LucideCalendarDays, LucideCalendarRange, LucideCalendars, LucideChartColumn, LucideChartNoAxesCombined, LucideClipboardCheck, LucideClipboardList, LucideFileText, LucideGraduationCap, LucideHouse, LucideSpotlight, LucideTriangleAlert, LucideUserRoundCheck, LucideUserRoundGroup, LucideUsers, LucideIconInput } from '../../shared/icons/lucide-icons';
+import { LucideBellRing, LucideBookOpen, LucideCalendarClock, LucideCalendarDays, LucideCalendarRange, LucideCalendars, LucideChartColumn, LucideChartNoAxesCombined, LucideClipboardCheck, LucideClipboardList, LucideFileText, LucideGraduationCap, LucideHouse, LucideShieldCheck, LucideSpotlight, LucideTriangleAlert, LucideUserRoundCheck, LucideUserRoundGroup, LucideUsers, LucideIconInput } from '../../shared/icons/lucide-icons';
 import { NavIconKey } from './nav.config';
 
 /**
@@ -19,6 +19,7 @@ export const NAV_ICONS: Readonly<Record<NavIconKey, LucideIconInput>> = {
   FileText: LucideFileText,
   GraduationCap: LucideGraduationCap,
   House: LucideHouse,
+  ShieldCheck: LucideShieldCheck,
   Spotlight: LucideSpotlight,
   TriangleAlert: LucideTriangleAlert,
   UserRoundCheck: LucideUserRoundCheck,

@@ -1,7 +1,8 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivateChildFn, CanActivateFn, Router } from '@angular/router';
 import { AuthService } from './auth.service';
-import { AUTH_PATHS, postLoginUrl } from './role-routing';
+import { ROLE_NAVIGATION } from '../navigation/nav.config';
+import { AUTH_PATHS, postLoginUrl, primaryUiRole } from './role-routing';
 import { isUiRole } from './role.model';
 import { SessionStore } from './session.store';
 
@@ -61,6 +62,21 @@ export const passwordChangeGuard: CanActivateFn = () => {
   if (inject(AuthService).sessionStatus() !== 'active' || !user) return router.createUrlTree([AUTH_PATHS.login]);
   if (!user.must_change_password) return router.parseUrl(postLoginUrl(user, null, router));
   return true;
+};
+
+/**
+ * `/seguridad` (sin rol): destino de las redirecciones por MFA obligatorio y de los enlaces generales. Lleva a la pantalla de
+ * seguridad dentro del shell del rol principal de la sesión.
+ */
+export const securityRedirectGuard: CanActivateFn = (route, state) => {
+  const router = inject(Router);
+  const user = inject(SessionStore).user();
+  if (inject(AuthService).sessionStatus() !== 'active' || !user) {
+    return router.createUrlTree([AUTH_PATHS.login], { queryParams: { returnUrl: state.url } });
+  }
+  const role = primaryUiRole(user);
+  if (!role) return router.createUrlTree([AUTH_PATHS.denied]);
+  return router.createUrlTree([`${ROLE_NAVIGATION[role].basePath}/seguridad`], { queryParams: route.queryParams });
 };
 
 /** Raíz y rutas desconocidas: a donde corresponda según la sesión. */
